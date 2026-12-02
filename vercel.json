@@ -9,6 +9,14 @@
       "destination": "/star-card/index.html"
     },
     {
+      "source": "/projects/reconciliation-lab",
+      "destination": "/reconciliation-lab/index.html"
+    },
+    {
+      "source": "/projects/reconciliation-lab/",
+      "destination": "/reconciliation-lab/index.html"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }

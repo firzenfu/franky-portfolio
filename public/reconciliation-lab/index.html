@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="An interactive walk-through of matching bank transactions to an internal ledger.">
+  <title>Reconciliation Lab</title>
+  <link rel="stylesheet" href="/reconciliation-lab/style.css">
+</head>
+<body>
+  <header class="masthead">
+    <div class="mast-inner">
+      <a class="brand" href="/works" aria-label="Franky Fu portfolio, all works"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span> Franky Fu <span class="brand-divider">/</span> Works</a>
+      <span class="data-label"><i aria-hidden="true"></i> Synthetic data</span>
+    </div>
+  </header>
+  <main>
+    <section class="intro">
+      <div>
+        <h1>Reconciliation Lab</h1>
+        <p>Match a bank statement against a ledger and see why each transaction clears or needs review.</p>
+      </div>
+      <div class="scenario-control">
+        <label for="scenario">Scenario</label>
+        <select id="scenario">
+          <option value="mixed">Mixed transactions</option>
+          <option value="duplicate">Duplicate references</option>
+          <option value="clean">All transactions match</option>
+        </select>
+      </div>
+    </section>
+
+    <dl class="metrics">
+      <div><dt>Matched pairs</dt><dd id="matched">0</dd></div>
+      <div><dt>Needs review</dt><dd id="review">0</dd></div>
+      <div><dt>References reviewed</dt><dd id="processed">0</dd></div>
+    </dl>
+
+    <section class="workspace" aria-label="Reconciliation workspace">
+      <div class="tables">
+        <section class="ledger">
+          <div class="ledger-head">
+            <div class="source-icon bank-icon" aria-hidden="true">B</div>
+            <div><h2>Bank statement</h2><p id="bank-count"></p></div>
+          </div>
+          <div class="table-wrap">
+            <table aria-label="Bank statement"><thead><tr><th>Reference</th><th>Amount</th><th>Status</th></tr></thead><tbody id="bank"></tbody></table>
+          </div>
+        </section>
+        <section class="ledger">
+          <div class="ledger-head">
+            <div class="source-icon book-icon" aria-hidden="true">L</div>
+            <div><h2>Internal ledger</h2><p id="ledger-count"></p></div>
+          </div>
+          <div class="table-wrap">
+            <table aria-label="Internal ledger"><thead><tr><th>Reference</th><th>Amount</th><th>Status</th></tr></thead><tbody id="ledger"></tbody></table>
+          </div>
+        </section>
+      </div>
+      <aside class="decision" aria-labelledby="decision-heading">
+        <div class="decision-head">
+          <h2 id="decision-heading">Current decision</h2>
+          <span class="step-count" id="decision-step"></span>
+        </div>
+        <div class="decision-content" id="decision" aria-live="polite"></div>
+        <div class="rule-card" id="rule-card" hidden>
+          <p>Rule applied</p>
+          <code id="active-rule"></code>
+        </div>
+        <details>
+          <summary>How matching works</summary>
+          <p>Sort each list by reference and currency, then scan both sorted lists. A unique pair matches only if both signed amounts are equal. Duplicate references go to review.</p>
+        </details>
+      </aside>
+    </section>
+
+    <section class="transport" aria-label="Playback controls">
+      <div class="timeline">
+        <label for="trace">Execution timeline</label>
+        <output id="timeline-label" for="trace"></output>
+        <input id="trace" type="range" min="0" value="0">
+      </div>
+      <div class="buttons">
+        <button id="reset" class="quiet">Reset</button>
+        <button id="previous">Previous</button>
+        <button id="play" class="primary">Play</button>
+        <button id="next">Next</button>
+      </div>
+    </section>
+
+    <section class="audit" aria-labelledby="audit-heading">
+      <div class="audit-head">
+        <h2 id="audit-heading">Audit log</h2>
+        <button id="download">Download CSV</button>
+      </div>
+      <p id="empty-log">Run a step to start the audit log.</p>
+      <ol id="log"></ol>
+    </section>
+  </main>
+  <script src="/reconciliation-lab/reconcile.js"></script>
+  <script src="/reconciliation-lab/app.js"></script>
+</body>
+</html>

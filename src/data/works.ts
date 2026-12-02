@@ -22,6 +22,19 @@ const [bikes, jobBoard, aiSupport] = projects
 
 export const workItems: WorkItem[] = [
   {
+    id: 'reconciliation-lab',
+    title: 'Reconciliation Lab',
+    subtitle: 'Interactive bank-to-ledger reconciliation',
+    year: '2026',
+    category: 'Product',
+    image: '/images/reconciliation-lab.png',
+    imageAlt: 'Diagram showing two bank records and one ledger record sharing a transaction reference',
+    href: '/projects/reconciliation-lab',
+    summary: 'Replay a simulated reconciliation and inspect how matches, amount differences, and duplicate references are handled.',
+    tools: ['JavaScript', 'Sort-merge matching', 'CSV audit log'],
+    actionLabel: 'Try the demo',
+  },
+  {
     id: 'star-card',
     title: '星澜',
     subtitle: 'Interactive holographic art card',
