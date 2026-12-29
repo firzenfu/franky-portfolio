@@ -20,12 +20,7 @@
   transition: color .2s, background-color .2s;
 }
 
-.astral-identity, .astral-links {
-  display: flex;
-  align-items: center;
-}
-
-.astral-identity a:first-child {
+.astral-identity {
   gap: .95em;
   font-weight: bold;
   letter-spacing: .135em;
@@ -36,14 +31,9 @@
   filter: drop-shadow(0 0 6px #b3ffffab);
 }
 
-.astral-header .astral-switch {
-  color: #a1eefe;
-  margin-left: 1.2em;
-}
-
-.astral-header .astral-switch:hover { color: white; }
-
 .astral-links {
+  display: flex;
+  align-items: center;
   overflow: hidden;
   border-radius: 40px;
   background: #081113cc;
@@ -200,13 +190,12 @@
 
 @media (max-width: 640px) {
   .atelier-header.astral-header { padding-inline: 3.6vw; font-size: clamp(.7rem, 3.1vw, .9rem); min-height: 74px; }
-  .astral-identity a:first-child { letter-spacing: .06em; gap: .45em; }
+  .astral-identity { letter-spacing: .06em; gap: .45em; }
   .astral-identity svg { width: 2.2em; }
-  .astral-header .astral-switch { margin-left: .8em; }
   .astral-links a { width: 15.5vw; min-height: 40px; }
 }
 @media (max-width: 355px) {
-  .astral-identity a:first-child span { white-space: normal; width: 5em; }
+  .astral-identity span { white-space: normal; width: 5em; }
   .astral-links a { width: 18vw; }
 }
 @media (max-height: 534px) and (orientation: landscape) {

@@ -11,6 +11,7 @@ describe('index fallback', () => {
     const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8')
     const document = new JSDOM(html).window.document
     const hero = document.querySelector('#top')
+    expect(document.querySelector('a[href^="/2d"]')).toBeNull()
     expect(document.querySelector('link[rel="stylesheet"][href="/src/atelier.css"]')).not.toBeNull()
     expect(hero?.querySelector('h1')?.textContent).toBe('Astral Atelier')
     expect(hero?.querySelector('a[href="#work"]')?.textContent).toContain('Explore work')

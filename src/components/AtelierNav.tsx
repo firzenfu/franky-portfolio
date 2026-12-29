@@ -42,18 +42,14 @@ export function AtelierNav({ immersive }: { immersive: boolean }) {
   if (immersive) {
     return (
       <header className="atelier-header astral-header" data-chapter={active}>
-        <div className="astral-identity">
-          <a href="#top" aria-label="Astral Atelier home">
-            <svg viewBox="0 0 48 48" aria-hidden="true">
-              <ellipse cx="24" cy="24" rx="23" ry="8" transform="rotate(-26 24 24)" fill="none" stroke="currentColor" />
-              <path fill="currentColor" fillRule="evenodd" d="M24 3Q26 22 40 24Q26 26 24 45Q22 26 8 24Q22 22 24 3M24 18L21 24L24 30L27 24Z" />
-              <circle cx="43" cy="13" r="1.7" fill="currentColor" />
-            </svg>
-            <span>Astral Atelier</span>
-          </a>
-          <a className="astral-switch" href={active === 'card' ? '/2d#contact' : '/2d' + (active === 'top' ? '' : '#' + active)}
-            aria-label="Open the 2D portfolio">2D ↗</a>
-        </div>
+        <a className="astral-identity" href="#top" aria-label="Astral Atelier home">
+          <svg viewBox="0 0 48 48" aria-hidden="true">
+            <ellipse cx="24" cy="24" rx="23" ry="8" transform="rotate(-26 24 24)" fill="none" stroke="currentColor" />
+            <path fill="currentColor" fillRule="evenodd" d="M24 3Q26 22 40 24Q26 26 24 45Q22 26 8 24Q22 22 24 3M24 18L21 24L24 30L27 24Z" />
+            <circle cx="43" cy="13" r="1.7" fill="currentColor" />
+          </svg>
+          <span>Astral Atelier</span>
+        </a>
         <nav className="astral-links" aria-label="Main navigation">
           {[work, about].map(({ id, title }) => (
             <a key={id} href={`#${id}`} aria-current={active === id ? 'location' : undefined}>{title}</a>

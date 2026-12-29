@@ -18,7 +18,7 @@ npm run dev
 
 ## Astral Atelier
 
-The home page uses a responsive portrait, an original WebGL2 particle field, an animated SVG glass star, five illustrated projects and a moonlit closing card. The particles fall back to Canvas 2D when WebGL2 is unavailable. The 2D switch opens /2d. The full project archive is at /works.
+The home page uses a responsive portrait, an original WebGL2 particle field, an animated SVG glass star, five illustrated projects and a moonlit closing card. The particles fall back to Canvas 2D when WebGL2 is unavailable. Existing bookmarks to /2d still work. The full project archive is at /works.
 
 The optional dev:hydra and setup:hydra scripts require a separate private preview directory. Its engine, shaders, scene files and fonts stay out of Git and the production build. The public website runs independently of the preview.
 
