@@ -11,7 +11,8 @@
 
   history.scrollRestoration = 'manual';
   const returning = navigation?.type === 'back_forward';
-  const startAtTop = !clickedAnchor && !returning;
+  const chapterLink = /^\/(2d\/?)?$/.test(location.pathname) && /^#(top|home|work(?:-[a-z0-9-]+)?|about|skills|contact|card)$/.test(location.hash);
+  const startAtTop = !clickedAnchor && !returning && !chapterLink;
   if (startAtTop && location.hash) {
     history.replaceState(history.state, '', location.pathname + location.search);
   }
@@ -41,12 +42,12 @@
   });
 
   // React mounts its anchor targets after the initial document has been parsed.
-  if (clickedAnchor && location.hash) {
+  if ((clickedAnchor || chapterLink) && location.hash) {
     const revealTarget = () => {
       let id;
       try { id = decodeURIComponent(location.hash.slice(1)); } catch { return false; }
       const target = document.getElementById(id);
-      if (!target || interacted) return false;
+      if (!target || interacted || document.querySelector('.fallback-app')) return false;
       target.scrollIntoView({ behavior: 'instant' });
       return true;
     };
@@ -54,6 +55,8 @@
       if (revealTarget() || interacted) observer.disconnect();
     });
     observer.observe(document.documentElement, { childList: true, subtree: true });
-    addEventListener('load', () => { revealTarget(); observer.disconnect(); }, { once: true });
+    addEventListener('load', () => {
+      if (revealTarget() || interacted) observer.disconnect();
+    }, { once: true });
   }
 })();

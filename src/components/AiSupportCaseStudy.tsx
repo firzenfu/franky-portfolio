@@ -1,5 +1,6 @@
 import { motion, useReducedMotion } from 'framer-motion'
 import { ArchitectureExplorer } from './ArchitectureExplorer'
+import { AiSupportDemo } from './AiSupportDemo'
 
 const stack = ['Next.js', 'TypeScript', 'Python', 'FastAPI', 'OpenAI API', 'SQLite']
 
@@ -56,6 +57,7 @@ export function AiSupportCaseStudy() {
         </article>
       </motion.section>
 
+      <AiSupportDemo />
       <ArchitectureExplorer />
 
       <motion.section className="case-build" {...reveal}>
@@ -69,7 +71,7 @@ export function AiSupportCaseStudy() {
       </motion.section>
 
       <footer className="case-footer">
-        <a href="/">Back to selected work</a>
+        <a href="/#work-ai-support-assistant">Back to selected work</a>
         <a href="https://ai-support-assistant-demo.vercel.app" target="_blank" rel="noreferrer">Open live demo</a>
       </footer>
     </main>

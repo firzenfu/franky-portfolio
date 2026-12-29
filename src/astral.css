@@ -1,0 +1,213 @@
+.atelier-header.astral-header,
+.astral-about {
+  font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+  text-transform: uppercase;
+}
+
+.atelier-header.astral-header {
+  padding: max(10px, env(safe-area-inset-top)) 2.4vw 10px 1.8vw;
+  min-height: clamp(74px, 14svh, 150px);
+  font-size: clamp(.85rem, .88vw, 1.25rem);
+  pointer-events: none;
+}
+
+.astral-header a {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  transition: color .2s, background-color .2s;
+}
+
+.astral-identity, .astral-links {
+  display: flex;
+  align-items: center;
+}
+
+.astral-identity a:first-child {
+  gap: .95em;
+  font-weight: bold;
+  letter-spacing: .135em;
+}
+
+.astral-identity svg {
+  width: 2.5em;
+  filter: drop-shadow(0 0 6px #b3ffffab);
+}
+
+.astral-header .astral-switch {
+  color: #a1eefe;
+  margin-left: 1.2em;
+}
+
+.astral-header .astral-switch:hover { color: white; }
+
+.astral-links {
+  overflow: hidden;
+  border-radius: 40px;
+  background: #081113cc;
+  border: 1px solid #aceee680;
+  box-shadow: 0 12px 35px -16px #a8ffffab;
+}
+
+.astral-links a {
+  width: clamp(82px, 6.7vw, 150px);
+  height: 3.1em;
+}
+
+.astral-links a:is([aria-current], :hover, :focus-visible) {
+  background: #95efff1c;
+  color: #bbffff;
+}
+
+.astral-opening, .astral-about {
+  position: relative;
+  isolation: isolate;
+  min-height: max(100dvh, 320px);
+  overflow: clip;
+  background: #070e11;
+}
+
+.astral-opening {
+  background:
+    radial-gradient(ellipse 40% 76% at 101% 2%, #568e92, #1c393e 32%, transparent 76%),
+    radial-gradient(ellipse 45% 70% at -8% 95%, #19373d, transparent 80%),
+    radial-gradient(ellipse at 53% 57%, #0b2534, #070e11 73%);
+}
+
+.astral-art {
+  --nib-x: 55.75%;
+  --nib-y: 87.5%;
+  position: absolute;
+  width: min(92vw, 150dvh);
+  aspect-ratio: 1672 / 941;
+  left: 47%;
+  top: 56%;
+  translate: -50% -50%;
+  transform-origin: var(--nib-x) var(--nib-y);
+  mask-image: radial-gradient(ellipse 58% 58% at 55% 51%, black 42%, #000e 64%, transparent 91%),
+              linear-gradient(transparent, black 15% 77%, transparent 100%),
+              linear-gradient(90deg, transparent, black 24% 86%, transparent);
+  mask-composite: intersect;
+}
+
+.astral-art img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.astral-next {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  left: 50%;
+  bottom: max(2.5svh, env(safe-area-inset-bottom));
+  translate: -50% 0;
+  width: 50px;
+  height: 54px;
+  color: #cefcff;
+  filter: drop-shadow(0 0 5px #59faff);
+}
+
+.astral-next svg { width: 24px; }
+
+.astral-about {
+  display: grid;
+  grid-template-columns: 30% 40% 30%;
+  align-items: center;
+  padding: max(11svh, 72px) 5vw;
+  color: #e9f7fc;
+  background: radial-gradient(ellipse at 50% 50%, #11202d, transparent 49%), #070e11;
+}
+
+.astral-about #skills, .astral-opening #home {
+  position: absolute;
+  top: 0;
+}
+
+.astral-about h2 {
+  margin: 0;
+  font-size: 6.25vw;
+  font-weight: 400;
+  letter-spacing: -.06em;
+  line-height: .96;
+}
+
+.astral-star {
+  width: min(100%, 78svh);
+  justify-self: center;
+}
+
+.astral-bio {
+  font-size: clamp(1rem, 1.25vw, 2.3rem);
+  line-height: 1.55;
+}
+
+.astral-bio p { margin: 0 0 1.55em; }
+.astral-bio p:last-of-type { max-width: 32ch; }
+.astral-bio > div { display: flex; gap: 0 1.7em; flex-wrap: wrap; }
+.astral-bio a {
+  font-size: max(.82rem, .79em);
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  gap: .5em;
+  white-space: nowrap;
+}
+.astral-bio span, .astral-bio a:hover { color: #91e9fa; }
+.astral-about + .gallery .star-passage-map { --dx: 0px; --dy: -46dvh; }
+
+@media (max-aspect-ratio: 1/1) {
+  .astral-art {
+    --nib-x: 66.5%;
+    --nib-y: 52.5%;
+    width: min(112vw, 77dvh);
+    aspect-ratio: 863 / 1823;
+    top: 44%;
+    left: 42%;
+    translate: -50% -27%;
+    mask-image: radial-gradient(ellipse 77% 38% at 57% 32%, black 49%, #000d 65%, transparent 91%),
+                linear-gradient(90deg, transparent, black 19% 93%, transparent);
+  }
+}
+
+@media (max-aspect-ratio: 1/1), (max-width: 720px) and (min-height: 535px) {
+  .astral-about {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    align-content: center;
+    text-align: center;
+    padding: max(72px, 10svh) 6vw 62px;
+  }
+  .astral-about h2 { font-size: min(11vw, 7svh); }
+  .astral-about h2 br { display: none; }
+  .astral-about h2::first-line { letter-spacing: -.065em; }
+  .astral-star { width: min(85vw, 43svh); }
+  .astral-bio { font-size: clamp(.98rem, 2.28svh, 1.4rem); }
+  .astral-bio p { margin: 0 0 .65em; }
+  .astral-bio > div { justify-content: center; }
+}
+
+@media (max-width: 640px) {
+  .atelier-header.astral-header { padding-inline: 3.6vw; font-size: clamp(.7rem, 3.1vw, .9rem); min-height: 74px; }
+  .astral-identity a:first-child { letter-spacing: .06em; gap: .45em; }
+  .astral-identity svg { width: 2.2em; }
+  .astral-header .astral-switch { margin-left: .8em; }
+  .astral-links a { width: 15.5vw; min-height: 40px; }
+}
+@media (max-width: 355px) {
+  .astral-identity a:first-child span { white-space: normal; width: 5em; }
+  .astral-links a { width: 18vw; }
+}
+@media (max-height: 534px) and (orientation: landscape) {
+  .atelier-header.astral-header { min-height: 0; padding-block: 4px; }
+  .astral-links a { min-height: 38px; height: 38px; }
+  .astral-about { padding-block: 60px; padding-inline: 3vw; grid-template-columns: 28% 33% 39%; }
+  .astral-about h2 { font-size: 5.7vw; }
+  .astral-bio { font-size: .88rem; line-height: 1.36; }
+  .astral-bio p { margin-bottom: .55em; }
+  .astral-bio > div { gap: 0 1em; }
+  .astral-bio a { min-height: 32px; font-size: .75rem; }
+}

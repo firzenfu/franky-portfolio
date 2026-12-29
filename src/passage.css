@@ -1,0 +1,45 @@
+.star-passage {
+  position: absolute;
+  z-index: 3;
+  inset: -65dvh 0 auto;
+  height: 130dvh;
+  overflow: clip;
+  pointer-events: none;
+  perspective: 140vmax;
+  background: linear-gradient(#040d1a99, #041529 40%, #030e21 60%, #03091999);
+  mask-image: linear-gradient(transparent, black 30% 70%, transparent);
+}
+
+/* The map starts at the tip of the pen and crosses the seam between scenes. */
+.star-passage-map {
+  --plate: clamp(177.68dvh, 100vw, 202dvh);
+  --dx: calc(50vw - var(--plate) * .4426 - min(0px, (100vw - var(--plate)) * .19));
+  --dy: calc(-46dvh + var(--plate) * 941 / 1672 * .3346);
+  position: absolute;
+  inset: 0;
+  translate: calc(var(--dx) * var(--from-nib)) calc(var(--dy) * var(--from-nib));
+  background: radial-gradient(ellipse 40% 18% at center, #46ddff47, #0b93ce1c 46%, transparent);
+}
+
+.star-passage-map svg {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  width: max(100%, 96dvh);
+  overflow: visible;
+}
+
+@media (max-aspect-ratio: 1/1) {
+  .star-passage-map {
+    --plate: clamp(47.34dvh, 100vw, 56dvh);
+    --dx: calc(50vw - var(--plate) * .335 - min(0px, (100vw - var(--plate)) * .18));
+    --dy: calc(-66dvh + var(--plate) * 1823 / 863 * .185);
+  }
+}
+
+@media (max-height: 630px) and (orientation: portrait) {
+  .star-passage-map {
+    --plate: min(100vw, 50dvh);
+  }
+}

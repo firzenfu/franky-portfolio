@@ -1,16 +1,9 @@
-import { useRef, useState, type FormEvent } from 'react'
-import { useReducedMotion } from 'framer-motion'
-import { sceneMedia } from '../data/media'
-import { useViewportMedia } from '../hooks/useViewportMedia'
+import { useState, type FormEvent } from 'react'
 import { buildMailtoUrl, navigateToMailto } from '../lib/mailto'
-import { ScenePoster, SceneVideo } from './SceneVideo'
+import '../contact.css'
 
 export function ContactScene() {
-  const contactRef = useRef<HTMLElement>(null)
-  const reducedMotion = Boolean(useReducedMotion())
-  const mediaActive = useViewportMedia(contactRef, { disabled: reducedMotion })
-  const [mediaFailed, setMediaFailed] = useState(false)
-  const contactMedia = sceneMedia.contact
+  const [showMailHint, setShowMailHint] = useState(false)
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -21,54 +14,46 @@ export function ContactScene() {
       message: String(data.get('message') ?? ''),
     })
 
+    setShowMailHint(true)
     navigateToMailto(url)
   }
 
   return (
-    <section ref={contactRef} className="contact-scene" id="contact">
-      {mediaActive && !mediaFailed ? (
-        <SceneVideo
-          className="contact-media"
-          src={contactMedia.video}
-          mobileSrc={contactMedia.mobileVideo}
-          poster={contactMedia.poster}
-          onFailure={() => setMediaFailed(true)}
-        />
-      ) : (
-        <ScenePoster
-          className="contact-media"
-          poster={contactMedia.poster}
-          testId="contact-atmosphere-poster"
-        />
-      )}
-      <div className="section-shell contact-scene-layout">
-        <div className="contact-intro">
-          <h2>Bring me the next problem.</h2>
-          <p>Have a product role, project, or useful idea? Send the context and I will get back to you.</p>
-          <a className="contact-text-link" href="mailto:firzenfu@gmail.com" aria-label="Let's talk with Franky Fu">
-            Let's talk
-          </a>
+    <section id="contact" className="atelier-contact" aria-labelledby="contact-title">
+      <div className="contact-window" aria-hidden="true">
+        <div className="contact-illustration">
+          <img src="/images/atelier-contact.webp" width="1672" height="941" alt="" loading="lazy" />
         </div>
-        <form className="contact-form" onSubmit={handleSubmit}>
-          <div className="form-field">
-            <label htmlFor="contact-name">Name</label>
-            <input id="contact-name" name="name" type="text" autoComplete="name" required />
-          </div>
-          <div className="form-field">
-            <label htmlFor="contact-email">Email</label>
-            <input id="contact-email" name="email" type="email" autoComplete="email" required />
-          </div>
-          <div className="form-field">
-            <label htmlFor="contact-message">Message</label>
-            <textarea id="contact-message" name="message" rows={5} required />
-          </div>
-          <button className="button button-primary contact-submit" type="submit">Send message</button>
-        </form>
       </div>
-      <footer className="section-shell site-footer">
-        <p>Franky Fu. Software developer.</p>
-        <a href="https://github.com/firzenfu" target="_blank" rel="noreferrer">GitHub profile</a>
-      </footer>
+      <div className="contact-letter">
+        <p className="chapter-label">Contact</p>
+        <h2 className="chapter-title" id="contact-title">Let’s talk.</h2>
+        <p className="contact-question">Have a project in mind?</p>
+        <form aria-label="Contact Franky Fu" onSubmit={handleSubmit} onInput={() => setShowMailHint(false)}>
+          <div className="contact-line">
+            <input id="contact-name" name="name" type="text" autoComplete="name" placeholder=" " required />
+            <label htmlFor="contact-name">Name</label>
+          </div>
+          <div className="contact-line">
+            <input id="contact-email" name="email" type="email" autoComplete="email" placeholder=" " required />
+            <label htmlFor="contact-email">Email</label>
+          </div>
+          <div className="contact-line">
+            <textarea id="contact-message" name="message" rows={3} placeholder=" " required />
+            <label htmlFor="contact-message">Message</label>
+          </div>
+          <button type="submit">Send message <span aria-hidden="true">↗</span></button>
+          <p className="contact-hint" role="status">
+            {showMailHint && 'Finish sending in your mail app. If it didn’t open, use the address below.'}
+          </p>
+        </form>
+        <footer>
+          <a href="mailto:firzenfu@gmail.com">firzenfu@gmail.com</a>
+          <a href="https://github.com/firzenfu" target="_blank" rel="noreferrer">
+            GitHub <span aria-hidden="true">↗</span>
+          </a>
+        </footer>
+      </div>
     </section>
   )
 }

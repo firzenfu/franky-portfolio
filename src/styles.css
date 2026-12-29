@@ -76,8 +76,7 @@ a {
 
 .site-brand,
 .site-nav-links,
-.nav-cta,
-.hero-kicker {
+.nav-cta {
   font-size: 0.72rem;
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -165,25 +164,9 @@ textarea:focus-visible {
   outline-offset: 4px;
 }
 
-.hero-scene {
-  position: relative;
-  isolation: isolate;
-  display: grid;
-  min-height: 100dvh;
-  overflow: hidden;
-  padding: 96px clamp(20px, 5vw, 72px) clamp(54px, 8vh, 92px);
-  align-items: end;
-}
-
 .scene-media {
   position: relative;
   overflow: hidden;
-}
-
-.scene-media.hero-media {
-  position: absolute;
-  z-index: -2;
-  inset: 0;
 }
 
 .scene-media video,
@@ -194,54 +177,10 @@ textarea:focus-visible {
   object-fit: cover;
 }
 
-.hero-media video,
-.hero-media img {
-  filter: saturate(0.72) contrast(1.04);
-}
-
 .scene-scrim {
   position: absolute;
   inset: 0;
   pointer-events: none;
-}
-
-.hero-media .scene-scrim {
-  background:
-    linear-gradient(90deg, rgb(13 15 16 / 92%) 0%, rgb(13 15 16 / 54%) 55%, rgb(13 15 16 / 34%) 100%),
-    linear-gradient(0deg, rgb(13 15 16 / 86%) 0%, transparent 58%);
-}
-
-.hero-copy {
-  position: relative;
-  z-index: 1;
-  width: min(1280px, 100%);
-  margin: 0 auto;
-}
-
-.hero-kicker {
-  margin: 0 0 clamp(24px, 4vh, 46px);
-  color: var(--accent);
-}
-
-.hero-copy h1 {
-  margin: 0;
-  font-size: clamp(3.4rem, 8.2vw, 8rem);
-  font-weight: 650;
-  letter-spacing: -0.075em;
-  line-height: 0.88;
-}
-
-.hero-copy h1 span {
-  display: block;
-  white-space: nowrap;
-}
-
-.hero-summary {
-  max-width: 54ch;
-  margin: clamp(26px, 4vh, 44px) 0 24px;
-  color: var(--muted);
-  font-size: clamp(1rem, 1.5vw, 1.18rem);
-  line-height: 1.6;
 }
 
 .button {
@@ -1223,21 +1162,6 @@ textarea:focus-visible {
     padding: 10px 8px 11px 0;
     border-top: 1px solid var(--line);
     font-size: 0.66rem;
-  }
-
-  .hero-scene {
-    min-height: 100dvh;
-    padding-top: 154px;
-  }
-
-  .hero-copy h1 {
-    font-size: clamp(2.2rem, 10vw, 4.8rem);
-  }
-
-  .hero-media .scene-scrim {
-    background:
-      linear-gradient(90deg, rgb(13 15 16 / 87%), rgb(13 15 16 / 38%)),
-      linear-gradient(0deg, rgb(13 15 16 / 92%), transparent 70%);
   }
 
   .about-layout {

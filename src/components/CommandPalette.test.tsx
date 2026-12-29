@@ -12,6 +12,9 @@ describe('CommandPalette', () => {
 
     await user.keyboard('{Control>}k{/Control}')
     expect(screen.getByRole('dialog', { name: 'Command menu' })).toBeInTheDocument()
+    expect(screen.getByRole('option', { name: /Monica Everett film/ })).toHaveAttribute(
+      'href', '/videos/monica-everett-cinematic-edit.mp4',
+    )
 
     await user.type(screen.getByRole('searchbox', { name: 'Search commands' }), 'skills')
     expect(screen.getAllByRole('option')).toHaveLength(1)

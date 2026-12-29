@@ -84,7 +84,7 @@ export function AiSupportDemo() {
         <div className="ai-demo-intro">
           <h2 id="ai-demo-title">Try the support flow.</h2>
           <p>Choose a common issue and inspect the troubleshooting path. This guided sample runs entirely in your browser.</p>
-          <a href="/projects/ai-support-assistant">Read the case study</a>
+          <a href="https://ai-support-assistant-demo.vercel.app" target="_blank" rel="noreferrer">Open live demo ↗</a>
         </div>
 
         <div className="ai-demo-workspace">

@@ -1,0 +1,355 @@
+/* Use the same coordinate system for the sky, clickable art, and its four stars. */
+.gallery {
+  --step-height: max(100dvh, 335px);
+  height: calc(var(--slides) * var(--step-height));
+  position: relative;
+  background: #030a17;
+  color: #fffaf6;
+  text-shadow: 0 1px 8px #010311de;
+}
+
+.gallery-anchor {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  scroll-snap-align: start;
+  pointer-events: none;
+}
+
+.gallery-stage {
+  position: sticky;
+  top: 0;
+  width: 100%;
+  height: var(--step-height);
+  overflow: clip;
+  container-type: size;
+  touch-action: pan-y pinch-zoom;
+  isolation: isolate;
+  background: radial-gradient(ellipse at 50% 60%, #112443, transparent 78%);
+}
+
+.gallery-stage button {
+  color: inherit;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  text-shadow: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+}
+
+.gallery-sky,
+.star-menu {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  width: min(100cqw, 190cqh);
+  aspect-ratio: 1672/941;
+}
+
+.gallery-sky > img,
+.card-orbit,
+.card-orbit img,
+.gallery-dust,
+.card-shimmer,
+.star-menu svg {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.gallery-sky { isolation: isolate; }
+.gallery-sky > img:first-child[src$="lake.webp"] { filter: brightness(.72); }
+
+.sky-flare {
+  position: absolute;
+  width: 8%;
+  aspect-ratio: 1;
+  left: 63.9%;
+  top: 24.5%;
+  translate: -50% -50%;
+  pointer-events: none;
+  background: radial-gradient(#fff 0, var(--starlight) 3%, transparent 61%);
+  mix-blend-mode: screen;
+}
+
+[data-art="ai"] .sky-flare { left: 65%; top: 10.5%; width: 5%; }
+[data-art="bikes"] .sky-flare { left: 62.5%; top: 54.5%; width: 6%; }
+[data-art="job"] .sky-flare { left: 62%; top: 10.9%; width: 5%; }
+[data-art="monica"] .sky-flare { left: 30.8%; top: 53.8%; width: 6%; }
+
+.art-target {
+  position: absolute;
+  top: 20%;
+  left: 28%;
+  width: 42%;
+  height: 57%;
+  cursor: pointer;
+}
+[data-art="xinglan"] .art-target { inset: 11% 35% 17% 37%; width: auto; height: auto; }
+[data-art="ai"] .art-target { left: 30%; top: 26%; height: 50%; }
+[data-art="monica"] .art-target { inset: 22% 26% 26% 25%; width: auto; height: auto; }
+
+.star-menu { pointer-events: none; }
+
+.star-menu svg {
+  stroke: var(--starlight);
+  stroke-width: .98;
+  opacity: .9;
+  fill: none;
+}
+
+.star-menu :is(polyline, path) { vector-effect: non-scaling-stroke; }
+
+.star-menu button {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+  translate: -.88em -50%;
+  gap: .45em;
+  height: clamp(36px, 4.5cqh, 58px);
+  pointer-events: auto;
+  font-size: clamp(.82rem, min(1.15cqw, 2.2cqh), 1.6rem);
+  text-shadow: 0 1px 5px #000, 0 1px 14px #000;
+  letter-spacing: .024em;
+  transition: color .25s;
+}
+
+.menu-star {
+  flex: none;
+  position: relative;
+  height: 1.76em;
+  width: 1.76em;
+  background: radial-gradient(closest-side, var(--starlight), transparent 88%);
+  filter: drop-shadow(0 0 7px var(--starlight));
+  transition: transform .3s;
+}
+
+.menu-star::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: white;
+  clip-path: polygon(50% 0, 54% 38%, 62% 46%, 100% 50%, 62% 54%, 54% 62%, 50% 100%, 46% 62%, 38% 54%, 0 50%, 38% 46%, 46% 38%);
+}
+
+.star-menu button:is(:hover, :focus-visible) .menu-star { transform: rotate(45deg) scale(1.32); }
+
+.work-copy {
+  position: absolute;
+  top: 31.5%;
+  left: max(7.55cqw, 50% - 84cqh);
+  letter-spacing: .045em;
+  font-size: clamp(.84rem, min(1.17cqw, 2.22cqh), 1.65rem);
+  text-shadow: 0 2px 9px #000;
+}
+
+.work-copy p { margin: 0; }
+
+.gallery-kicker {
+  display: flex;
+  align-items: center;
+  gap: 2.25em;
+  text-transform: uppercase;
+  letter-spacing: .18em;
+  font-size: .86em;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.gallery-kicker span { letter-spacing: .085em; }
+.gallery-kicker span span { margin-inline: .3em; }
+.work-caption { margin-block: min(1.38cqw, 2.5cqh) min(1.25cqw, 2.4cqh); }
+.work-caption h2 {
+  display: flex;
+  align-items: center;
+  font-size: min(3.92cqw, 7.45cqh);
+  min-height: min(5.35cqw, 10cqh);
+  white-space: nowrap;
+  margin-left: -.041em;
+}
+.work-caption p {
+  letter-spacing: .02em;
+  line-height: 1.5;
+  margin-top: min(1.1cqw, 2cqh);
+  font-size: 1.11em;
+}
+
+[data-art="xinglan"] .work-caption h2 { font-size: min(6.05cqw, 11.5cqh); }
+[data-art="xinglan"] .work-caption p { font-size: 1em; margin-top: min(1.45cqw, 2.75cqh); }
+.work-caption [lang] { font-size: 1.13em; letter-spacing: .12em; }
+.work-caption p span + span { margin-inline: .55em; }
+[data-art="ai"] .work-caption h2 { font-size: min(4.29cqw, 8.16cqh); }
+[data-art="monica"] .work-copy { top: 26%; }
+[data-art="monica"] .gallery-kicker { font-size: .78em; gap: 1.7em; }
+[data-art="monica"] .work-caption h2 {
+  font-size: min(3.64cqw, 6.92cqh);
+  line-height: .94;
+  white-space: normal;
+  width: 5em;
+}
+
+.work-actions .view-work {
+  display: inline-flex;
+  align-items: center;
+  min-height: max(44px, 2.45em);
+  border-bottom: 1px solid currentColor;
+  gap: .45em;
+  transition: color .25s;
+}
+
+.view-work span {
+  font: 1.2em 'Segoe UI Symbol', sans-serif;
+  transition: transform .25s;
+}
+.view-work:hover span { transform: translate(2px, -2px); }
+
+.slide-arrows {
+  display: flex;
+  margin-left: -.32em;
+  gap: max(8px, 1.3em);
+  margin-top: min(1.1cqw, 2cqh);
+}
+
+.slide-arrows button {
+  width: max(44px, 2.62em);
+  height: max(44px, 2.3em);
+  display: grid;
+  place-items: center;
+  transition: transform .25s, color .25s;
+}
+
+.slide-arrows svg {
+  width: 1.8em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.65;
+}
+
+.gallery-stage :is(a,button):is(:hover, :focus-visible) { color: var(--starlight); }
+.slide-arrows button:first-child:hover { transform: translateX(-4px); }
+.slide-arrows button:last-child:hover { transform: translateX(4px); }
+
+@media (max-aspect-ratio: 177/100) {
+  .gallery-sky { mask-image: linear-gradient(transparent, black 7% 92%, transparent); }
+}
+
+@media (min-aspect-ratio: 19/10) {
+  .gallery-sky { mask-image: linear-gradient(90deg, transparent, black 9% 91%, transparent); }
+}
+
+@media (max-width: 1100px) {
+  .work-copy { left: max(4.9cqw, 50% - 85cqh); }
+  .gallery-kicker { gap: 1.5em; font-size: .8em; }
+  .star-menu button { font-size: clamp(.7rem, 1.32cqw, .86rem); }
+}
+
+@media (max-height: 530px) and (orientation: landscape) {
+  .work-copy { top: 27%; font-size: .78rem; }
+  .work-caption { margin-block: 1cqh; }
+  .work-caption p { font-size: 1em; }
+  .slide-arrows { margin-top: .5cqh; }
+  .star-menu button { height: 27px; }
+}
+
+@media (max-aspect-ratio: 6/5), (max-width: 735px) and (min-height: 500px) {
+  .gallery { --step-height: max(100dvh, 568px); }
+  .gallery-stage {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 0 7vw max(62px, 8.5svh);
+    background: linear-gradient(0deg, #030b1b, #081729);
+  }
+
+  .gallery-sky {
+    width: max(100vw, min(178vw, 90dvh));
+    top: 6%;
+    translate: -50% 0;
+    mask-image: linear-gradient(transparent, #000 8% 75%, transparent 100%);
+  }
+
+  .gallery-stage .work-copy {
+    position: relative;
+    inset: auto;
+    margin-bottom: 1.4cqh;
+    font-size: clamp(.82rem, 2cqh, 1.15rem);
+  }
+
+  .gallery-stage .gallery-kicker {
+    font-size: .77em;
+    gap: 2em;
+  }
+
+  .work-caption { margin-block: 1.2cqh; }
+  .gallery-stage .work-caption h2 {
+    font-size: min(13cqw, 7.2cqh);
+    width: auto;
+    line-height: 1.03;
+    min-height: 0;
+  }
+  [data-art="monica"] .gallery-stage .work-caption h2 { font-size: min(11.4cqw, 7.2cqh); }
+  .gallery-stage .work-caption p { margin-top: 1.35cqh; font-size: 1em; }
+  .work-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .slide-arrows { margin: 0; gap: 1em; }
+  .star-menu {
+    position: relative;
+    inset: auto;
+    translate: none;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    width: 100%;
+    aspect-ratio: auto;
+    margin: 0;
+    border-top: 1px solid #caedff33;
+    padding-top: 1cqh;
+  }
+  .star-menu svg { display: none; }
+  .star-menu button {
+    position: static;
+    translate: none;
+    font-size: clamp(.78rem, 1.85cqh, 1.125rem);
+    height: max(40px, 5cqh);
+    gap: .4em;
+  }
+}
+
+@media (max-aspect-ratio: 6/5) and (max-height: 720px) {
+  .gallery-stage { padding-bottom: 52px; }
+  .gallery-sky { width: max(100vw, 77dvh); top: 7%; }
+  .gallery-stage .work-copy { font-size: .84rem; margin-bottom: .7cqh; }
+  .star-menu button { height: 36px; }
+  .gallery-stage .work-caption p { margin-top: .6cqh; }
+}
+
+/* Project art sits on a plane. Its edges are taken from the five approved frames. */
+.card-orbit { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .work-caption { animation: caption-reveal .33s ease-out; }
+  .sky-flare { animation: atelier-glow 3.3s ease-in-out infinite alternate; }
+  .card-orbit { display: block; perspective: 105cqw; }
+  .card-orbit img { backface-visibility: hidden; }
+  /* Reuse the exact same outline for the moving plane, its highlight and the hole in the sky. */
+  .gallery-sky > img[data-shape] {
+    --outside-card: polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, var(--edge));
+  }
+  .card-shimmer, .card-orbit img { clip-path: polygon(var(--edge)); }
+  [data-art="xinglan"] .card-shimmer, [data-shape="xinglan"] { --edge: 37.8% 9.5%,63.8% 14%,66% 82.5%,37% 84%,37.8% 9.5%; }
+  [data-art="ai"] .card-shimmer, [data-shape="ai"] { --edge: 30.4% 25%,66% 31%,67.5% 57%,72% 56%,74% 71%,69% 72%,69% 75%,30.5% 77%,30.4% 25%; }
+  [data-art="bikes"] .card-shimmer, [data-shape="bikes"] { --edge: 27.4% 21%,70% 28%,71% 62%,74% 60%,76% 74%,62% 78%,61% 75%,28% 77%,27.4% 21%; }
+  [data-art="job"] .card-shimmer, [data-shape="job"] { --edge: 27.4% 21%,70% 28%,71% 58%,73.7% 57%,75.6% 73%,52.8% 78.5%,52% 76%,28% 77%,27.4% 21%; }
+  [data-art="monica"] .card-shimmer, [data-shape="monica"] { --edge: 24.9% 20%,74% 27%,74.6% 74.5%,24.4% 75.5%,24.9% 20%; }
+}
+@keyframes caption-reveal {
+  from { opacity: 0; transform: translateY(8px); }
+}

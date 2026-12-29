@@ -1,0 +1,249 @@
+.atelier-contact {
+  --line-height: clamp(3rem, min(3.84vw, 6.8svh), 5rem);
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-items: center;
+  min-height: 100dvh;
+  padding: max(90px, 18.5svh) 0 max(76px, 7.5svh);
+  scroll-snap-align: start;
+  color: #fcfaf7;
+  background: #040c19;
+}
+
+.contact-window {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  container-type: size;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* Anchor both glints to the artwork, so they follow the crop. */
+.contact-illustration {
+  --plate: clamp(177.68cqh, 100cqw, 210cqh);
+  position: absolute;
+  width: var(--plate);
+  top: 50%;
+  right: min(0px, (100cqw - var(--plate)) * 0.13);
+  translate: 0 -50%;
+}
+
+.contact-illustration img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.contact-illustration::before,
+.contact-illustration::after {
+  content: '';
+  position: absolute;
+  width: 6%;
+  aspect-ratio: 1;
+  top: 59.9%;
+  left: 55.7%;
+  translate: -50% -50%;
+  background: radial-gradient(circle, #fff, #ffdb8d73 10%, transparent 68%);
+  mix-blend-mode: screen;
+  opacity: 0.35;
+}
+
+.contact-illustration::after {
+  width: 4%;
+  top: 38%;
+  left: 83%;
+  background: radial-gradient(circle, #fff, #93e4ff77 9%, transparent 68%);
+}
+
+.contact-window::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, #040c1980 15%, transparent 36%);
+}
+
+.contact-letter {
+  width: clamp(16.5rem, 19.8vw, 29rem);
+  margin-left: 7.25vw;
+  font-size: clamp(1rem, 1.1vw, 1.5rem);
+  font-weight: 450;
+}
+
+.contact-letter .chapter-title {
+  margin: 0.13em 0 0 -0.05em;
+  white-space: nowrap;
+}
+
+.contact-question {
+  font-size: clamp(1.15rem, 1.55vw, 2.2rem);
+  width: max-content;
+  max-width: 110%;
+  line-height: 1.35;
+  margin: 0.54em 0 0.3em;
+}
+
+.contact-line {
+  position: relative;
+}
+
+.contact-line :is(input, textarea) {
+  display: block;
+  color-scheme: dark;
+  width: 100%;
+  height: var(--line-height);
+  padding: 1.1em 0 0.15em;
+  border: 0;
+  border-bottom: 1px solid #fcfaf7d9;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  caret-color: var(--accent);
+  scroll-margin-block: max(90px, 14svh);
+}
+
+.contact-line textarea {
+  height: calc(2.08 * var(--line-height));
+  padding-top: 1.45em;
+  resize: vertical;
+  min-height: 6rem;
+  line-height: 1.45;
+}
+
+.contact-line label {
+  position: absolute;
+  top: calc(var(--line-height) / 2 - 0.12em);
+  left: 0;
+  line-height: 1.25;
+  transform-origin: left;
+  cursor: text;
+}
+
+.contact-line :is(:focus, :not(:placeholder-shown)) + label {
+  top: 0.1em;
+  transform: scale(0.8);
+  color: var(--accent);
+}
+
+.contact-line :is(input, textarea):focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 1px var(--accent);
+}
+
+.contact-letter :is(button, a) {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42em;
+  min-height: 44px;
+  padding: 0.4em 0;
+  border: 0;
+  border-bottom: 1px solid currentColor;
+  color: inherit;
+  background: none;
+  font-size: clamp(1rem, 1.21vw, 1.65rem);
+  cursor: pointer;
+}
+
+.contact-letter button {
+  margin-top: calc(var(--line-height) * 0.55);
+  font-size: clamp(1.05rem, 1.28vw, 1.75rem);
+}
+
+.contact-letter :is(button, a):hover {
+  color: var(--accent);
+}
+
+.contact-letter :is(button, a):active {
+  opacity: 0.7;
+}
+
+.contact-letter span {
+  font-family: 'Segoe UI Symbol', sans-serif;
+}
+
+.contact-hint {
+  margin: 0;
+  padding-top: 0.5em;
+  min-height: calc(0.95 * var(--line-height));
+  font-size: max(0.84rem, 0.79em);
+  color: var(--accent);
+}
+
+.contact-letter footer {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .contact-illustration::before,
+  .contact-illustration::after {
+    animation: atelier-glow 4s ease-in-out infinite alternate;
+  }
+  .contact-illustration::after {
+    animation-delay: -3s;
+  }
+  .contact-line label {
+    transition: top 160ms, transform 160ms, color 160ms;
+  }
+}
+
+@media (min-aspect-ratio: 2/1) {
+  .contact-illustration {
+    mask-image: linear-gradient(90deg, transparent, black 20%);
+  }
+}
+
+@media (max-aspect-ratio: 8/5), (max-width: 1140px) {
+  .contact-window::after {
+    background: linear-gradient(90deg, #040c19fa 12%, #040c19ca max(30%, 21rem), transparent max(46%, 28rem));
+  }
+}
+
+@media (max-aspect-ratio: 6/5), (max-width: 660px) {
+  .atelier-contact {
+    --art-height: clamp(260px, 45svh, 650px);
+    --line-height: clamp(3rem, 5.8svh, 4rem);
+    padding: calc(0.84 * var(--art-height)) 0 max(68px, env(safe-area-inset-bottom) + 56px);
+  }
+
+  .contact-window {
+    bottom: auto;
+    height: var(--art-height);
+    mask-image: linear-gradient(black 65%, transparent);
+  }
+
+  .contact-window::after {
+    background: none;
+  }
+
+  .contact-illustration {
+    --plate: max(100cqw, 177.68cqh);
+    top: 44%;
+    translate: 0 -44%;
+  }
+
+  .contact-letter {
+    width: min(84vw, 93vw - 44px, 32rem);
+    margin-left: 7vw;
+  }
+
+  .contact-letter .chapter-title {
+    font-size: clamp(2.5rem, 11.5vw, 4rem);
+  }
+
+  .contact-question {
+    margin-top: 0.35em;
+  }
+
+  .contact-letter button {
+    margin-top: 1rem;
+  }
+
+  .contact-hint {
+    min-height: 1rem;
+  }
+}

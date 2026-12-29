@@ -1,0 +1,108 @@
+/* Full-screen chapters share typography and navigation with the opening. */
+.atelier-story {
+  --gutter: 7.1vw;
+  background: #040c1b;
+  color: #fffaf4;
+  font-weight: 450;
+}
+
+.atelier-story > section {
+  scroll-snap-align: start;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.atelier-story) {
+    scroll-snap-type: y mandatory;
+  }
+}
+
+html:has(.atelier-dialog[open]) {
+  overflow: hidden;
+}
+
+.chapter-label {
+  margin: 0;
+  text-transform: uppercase;
+  letter-spacing: .2em;
+  font-weight: 500;
+  font-size: clamp(.76rem, 1.02vw, 1.5rem);
+}
+
+.chapter-title,
+.work-caption h2 {
+  font: 425 clamp(3rem, 4.8vw, 8rem)/1.03 'Bodoni Moda', 'Times New Roman', serif;
+  font-variation-settings: 'opsz' 25;
+  margin: 0;
+  letter-spacing: -.045em;
+}
+
+.atelier-dialog {
+  position: fixed;
+  inset: 0;
+  width: min(1000px, 92vw);
+  max-width: none;
+  max-height: 87dvh;
+  padding: 0;
+  border: 1px solid #bcdeff42;
+  background: #081420;
+  color: #fafaff;
+  margin: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: #436181 transparent;
+  scrollbar-width: thin;
+  text-shadow: none;
+}
+
+.atelier-dialog::backdrop {
+  background: #010812c9;
+  backdrop-filter: blur(12px);
+}
+
+.dialog-content {
+  padding: clamp(1.35rem, 4vw, 3rem);
+}
+
+.dialog-close {
+  position: absolute;
+  right: .5rem;
+  top: .5rem;
+  height: 44px;
+  width: 44px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: #081420ce;
+  color: #fff;
+  cursor: pointer;
+}
+
+.dialog-close svg {
+  width: 24px;
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+
+.dialog-close:hover,
+.atelier-dialog a:hover {
+  color: var(--accent);
+}
+
+.atelier-dialog a {
+  text-decoration: underline;
+  text-underline-offset: .35em;
+}
+
+.is-project .chapter-label {
+  margin: 0 2.5rem 1rem 0;
+  font-size: .8rem;
+  color: var(--starlight);
+}
+
+.is-project .chapter-title { font-size: clamp(2.3rem, 4vw, 4rem); }
+.is-project img { display: block; width: 100%; height: auto; margin-block: 1.5rem; }
+.is-project p { line-height: 1.65; color: #cad5e1; }
+.is-project .project-tools { color: var(--starlight); font-size: .88rem; }
+.is-film .dialog-content { padding: 0 0 1.2rem; }
+.is-film video { display: block; width: 100%; max-height: 72dvh; background: #010409; }
+.is-film a { display: inline-block; margin: 1rem 0 0 1.5rem; font-size: .9rem; }

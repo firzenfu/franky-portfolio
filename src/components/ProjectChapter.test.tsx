@@ -101,7 +101,7 @@ describe('ProjectChapter', () => {
       'src',
       '/images/bikes-poster.jpg',
     )
-    expect(IntersectionObserverStub.instances[0].options?.rootMargin).toBe('600px 0px')
+    expect(IntersectionObserverStub.instances[0].options?.rootMargin).toBe('96px 0px')
 
     act(() => IntersectionObserverStub.instances[0].trigger(true))
 

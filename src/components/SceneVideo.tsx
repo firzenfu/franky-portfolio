@@ -21,7 +21,7 @@ type ScenePosterProps = {
 export function ScenePoster({ poster, className = '', testId = 'scene-poster' }: ScenePosterProps) {
   return (
     <div className={`scene-media ${className}`}>
-      <img data-testid={testId} src={poster} alt="" aria-hidden="true" />
+      <img data-testid={testId} src={poster} alt="" aria-hidden="true" loading="lazy" fetchPriority="low" />
       <span className="scene-scrim" aria-hidden="true" />
     </div>
   )

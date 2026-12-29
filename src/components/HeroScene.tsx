@@ -1,43 +1,35 @@
-import { motion, useReducedMotion, type Variants } from 'framer-motion'
-import { sceneMedia } from '../data/media'
-import { SceneVideo } from './SceneVideo'
-
-const heroReveal: Variants = {
-  hidden: { opacity: 0, y: 36 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.9, ease: [0.16, 1, 0.3, 1] },
-  },
-}
+import { useRef } from 'react'
+import { motion, useScroll, useTransform } from 'framer-motion'
+import { useMediaQuery } from '../hooks/useMediaQuery'
+import { StarTrail } from './StarTrail'
 
 export function HeroScene() {
-  const reduced = Boolean(useReducedMotion())
-  const hero = sceneMedia.hero
+  const hero = useRef<HTMLElement>(null)
+  const reduced = useMediaQuery('(prefers-reduced-motion: reduce)')
+  const { scrollYProgress } = useScroll({ target: hero, offset: ['start start', 'end start'] })
+  const zoom = useTransform(scrollYProgress, [0, 0.35, 1], [1, 1.06, 1.65])
+  const opacity = useTransform(scrollYProgress, [0.3, 1], [1, 0])
 
   return (
-    <section className="hero-scene" id="top">
-      <SceneVideo
-        className="hero-media"
-        src={hero.video}
-        mobileSrc={hero.mobileVideo}
-        poster={hero.poster}
-        priority
-      />
-      <motion.div
-        className="hero-copy"
-        variants={heroReveal}
-        initial={reduced ? false : 'hidden'}
-        animate="visible"
-      >
-        <p className="hero-kicker">Franky Fu, software developer</p>
-        <h1 aria-label="Software with a point of view.">
-          <span aria-hidden="true">Software with a</span>
-          <span aria-hidden="true">point of view.</span>
-        </h1>
-        <p className="hero-summary">I build full-stack products with clear systems, considered interfaces, and practical AI workflows.</p>
-        <a className="button button-primary" href="#work">View work</a>
-      </motion.div>
+    <section className="hero-scene" id="top" ref={hero} aria-labelledby="atelier-title">
+      <div className="atelier-window" aria-hidden="true">
+        <motion.div className="atelier-illustration" style={reduced ? undefined : { scale: zoom, opacity }}>
+          <picture>
+            <source media="(max-aspect-ratio: 1/1)" srcSet="/images/astral-atelier-portrait.webp" />
+            <img src="/images/astral-atelier.webp" alt="" fetchPriority="high" draggable={false} />
+          </picture>
+          <span className="atelier-nib" />
+          <span className="atelier-earring" />
+        </motion.div>
+      </div>
+      {!reduced && <StarTrail />}
+      <div className="hero-copy">
+        <p>Software Developer <span>/</span> Edmonton</p>
+        <h1 id="atelier-title"><span>Astral</span>{' '}<span>Atelier</span></h1>
+        <a className="atelier-explore" href="#work">
+          <span>Explore work</span> <span aria-hidden="true">↓</span>
+        </a>
+      </div>
     </section>
   )
 }

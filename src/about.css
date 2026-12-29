@@ -1,0 +1,300 @@
+.atelier-about {
+  position: relative;
+  display: grid;
+  align-items: center;
+  min-height: 100dvh;
+  scroll-snap-align: start;
+  color: #fcfaf7;
+  background: #030c15;
+}
+
+.atelier-about #skills {
+  position: absolute;
+  top: 0;
+}
+
+.study-scene {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: hidden;
+  container-type: size;
+}
+
+.study-illustration {
+  --focus: 68%;
+  position: absolute;
+  top: 45%;
+  left: var(--focus);
+  translate: calc(-1 * var(--focus)) -45%;
+  width: max(100cqw, 177.69cqh);
+}
+
+.study-illustration img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* The nib and earring glints share the same crop as the illustration. */
+@media (prefers-reduced-motion: no-preference) {
+  .study-illustration::before,
+  .study-illustration::after {
+    content: '';
+    position: absolute;
+    left: 55.3%;
+    top: 79.3%;
+    translate: -50% -50%;
+    width: 7%;
+    aspect-ratio: 1;
+    background: radial-gradient(#fff, #7ffcff77 12%, transparent 68%);
+    mix-blend-mode: screen;
+    animation: atelier-glow 3.5s ease-in-out infinite alternate;
+  }
+
+  .study-illustration::after {
+    left: 84.1%;
+    top: 36.7%;
+    width: 4%;
+    animation-duration: 4.5s;
+  }
+}
+
+.study-bio {
+  position: relative;
+  margin-left: var(--gutter);
+  padding-block: 80px calc(80px + 7svh);
+  font-size: clamp(0.875rem, min(1.15vw, 2.25svh), 1.5rem);
+  font-weight: 475;
+  letter-spacing: 0.025em;
+  text-shadow: 0 1px 8px #000a;
+}
+
+.study-bio p {
+  margin: 0;
+}
+
+.study-bio .chapter-title {
+  margin: 0.13em 0 0.25em -0.045em;
+}
+
+.study-motto,
+.cv-title {
+  font-family: 'Bodoni Moda', 'Times New Roman', serif;
+  font-size: 1.72em;
+  line-height: 1.18;
+  letter-spacing: -0.04em;
+  font-variation-settings: 'opsz' 25;
+  font-weight: 450;
+}
+
+.study-bio .study-intro {
+  max-width: 19.4em;
+  margin-block: 1.25em 1.6em;
+  line-height: 1.45;
+  text-wrap: balance;
+}
+
+.study-facts {
+  display: grid;
+  gap: 0.68em;
+  list-style: none;
+  padding: 0;
+  margin: 0 0 1.25em;
+  font-size: 0.93em;
+  letter-spacing: 0.015em;
+}
+
+.study-facts li {
+  display: flex;
+  align-items: center;
+  gap: 1em;
+}
+
+.study-facts svg {
+  flex: none;
+  width: 1.65em;
+  height: 1.42em;
+}
+
+.study-skills,
+.cv-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42em;
+  min-height: 44px;
+  letter-spacing: 0.04em;
+  transition: color 200ms;
+}
+
+.study-skills {
+  border-bottom: 1px solid;
+}
+
+.study-skills span {
+  font-family: 'Segoe UI Symbol', sans-serif;
+  font-size: 1.1em;
+  transition: transform 200ms;
+}
+
+.study-skills:hover,
+.cv-links a:hover {
+  color: var(--accent);
+}
+
+.study-skills:hover span {
+  transform: translateY(3px);
+}
+
+.cv-title {
+  font-size: clamp(1.7rem, 4vw, 3rem);
+  margin: 0 2rem 0.75em 0;
+}
+
+.cv-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr));
+  gap: 2rem 6%;
+}
+
+.cv-columns .chapter-label {
+  margin: 0 0 0.75rem;
+  font-size: 0.82rem;
+  color: var(--accent);
+}
+
+.cv-columns :is(ol, ul) {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.cv-columns li {
+  border-top: 1px solid #beddf72e;
+  padding-block: 0.875rem;
+  font-size: 0.91rem;
+  line-height: 1.55;
+}
+
+.cv-columns h3 {
+  margin: 0;
+  font-size: 1.04rem;
+  font-weight: 600;
+}
+
+.cv-columns strong {
+  font-weight: 500;
+}
+
+.cv-columns li p {
+  margin: 0.3rem 0 0;
+  color: #bbcad6;
+}
+
+.cv-columns li span {
+  font-size: 0.84rem;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.cv-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 2rem;
+  margin-top: 0.5rem;
+}
+
+@media (min-aspect-ratio: 21/10) {
+  .study-scene {
+    max-width: 210dvh;
+    margin-left: auto;
+    mask-image: linear-gradient(90deg, transparent, black 24%);
+  }
+}
+
+@media (max-aspect-ratio: 5/3), (max-width: 1150px) {
+  .study-scene {
+    mask-image: linear-gradient(90deg, #0005 22%, black 51%);
+  }
+}
+
+@media (max-height: 600px) and (orientation: landscape) {
+  .study-bio {
+    padding-block: 54px;
+    font-size: 0.8125rem;
+  }
+
+  .study-bio .chapter-title {
+    font-size: min(5.5vw, 10svh);
+  }
+
+  .study-motto {
+    font-size: 1.42em;
+  }
+
+  .study-bio .study-intro,
+  .study-facts {
+    margin-block: 0.6em;
+  }
+
+  .study-facts {
+    gap: 0.35em;
+  }
+}
+
+/* A top illustration and an intrinsic-height bio keep both face and pen in view. */
+@media (max-aspect-ratio: 1/1) {
+  .atelier-about {
+    grid-template-rows: minmax(42svh, 1fr) auto;
+  }
+
+  .study-scene {
+    position: relative;
+    mask-image: linear-gradient(black 76%, transparent);
+  }
+
+  .study-illustration {
+    --focus: 73%;
+  }
+
+  .study-bio {
+    margin: 0;
+    padding: 0 max(46px, 7vw) max(64px, 8svh) 7vw;
+    font-size: clamp(0.875rem, 3.75vw, 1.125rem);
+  }
+
+  .study-bio .chapter-title {
+    font-size: clamp(2.75rem, 12vw, 4.5rem);
+  }
+
+  .study-motto {
+    font-size: 1.5em;
+  }
+
+  .study-bio .study-intro {
+    margin-block: 1em;
+    max-width: 26em;
+  }
+
+  .study-facts {
+    margin-bottom: 0.65em;
+    gap: 0.45em;
+  }
+}
+
+@media (max-aspect-ratio: 1/1) and (max-height: 680px) {
+  .study-bio {
+    font-size: 0.8125rem;
+    padding-bottom: 56px;
+  }
+
+  .study-bio .chapter-title {
+    font-size: 2.5rem;
+  }
+
+  .study-bio .study-intro {
+    margin-block: 0.6em;
+  }
+}

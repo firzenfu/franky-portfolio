@@ -14,7 +14,8 @@ export type ProjectChapterProps = {
 export function ProjectChapter({ project, media, index }: ProjectChapterProps) {
   const chapterRef = useRef<HTMLElement>(null)
   const reducedMotion = Boolean(useReducedMotion())
-  const mediaActive = useViewportMedia(chapterRef, { disabled: reducedMotion })
+  // Start the video just before the chapter appears, after the full-height introduction.
+  const mediaActive = useViewportMedia(chapterRef, { disabled: reducedMotion, rootMargin: '96px 0px' })
   const [mediaFailed, setMediaFailed] = useState(false)
   const [proofFailed, setProofFailed] = useState(false)
   const { scrollYProgress } = useScroll({

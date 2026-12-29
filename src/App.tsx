@@ -1,26 +1,21 @@
+import './scenes.css'
 import { AboutStatement } from './components/AboutStatement'
-import { AiSupportDemo } from './components/AiSupportDemo'
-import { BackgroundMusic } from './components/BackgroundMusic'
-import { CapabilityIndex } from './components/CapabilityIndex'
-import { ContactScene } from './components/ContactScene'
-import { ExperienceTimeline } from './components/ExperienceTimeline'
-import { HeroScene } from './components/HeroScene'
-import { ProjectChapter } from './components/ProjectChapter'
-import { SiteNav } from './components/SiteNav'
 import { AiSupportCaseStudy } from './components/AiSupportCaseStudy'
+import { AtelierNav } from './components/AtelierNav'
+import { BackgroundMusic } from './components/BackgroundMusic'
+import { ClosingCard } from './components/ClosingCard'
 import { CommandPalette } from './components/CommandPalette'
-import { WorksIndex } from './components/WorksIndex'
+import { ContactScene } from './components/ContactScene'
+import { HeroScene } from './components/HeroScene'
+import { AstralOpening } from './components/AstralOpening'
+import { SelectedWorks } from './components/SelectedWorks'
+import { SiteNav } from './components/SiteNav'
 import { ToolsPage } from './components/ToolsPage'
-import { sceneMedia, type SceneKey } from './data/media'
-import { projects } from './data/portfolio'
-
-const projectMedia: Partial<Record<string, SceneKey>> = {
-  'bikes-r-us': 'bikes',
-  'ai-support-assistant': 'experiment',
-}
+import { WorksIndex } from './components/WorksIndex'
 
 function App() {
-  if (window.location.pathname === '/projects/ai-support-assistant') {
+  const path = window.location.pathname.replace(/\/$/, '')
+  if (path === '/projects/ai-support-assistant') {
     return (
       <>
         <AiSupportCaseStudy />
@@ -29,55 +24,24 @@ function App() {
     )
   }
 
-  const path = window.location.pathname.replace(/\/$/, '')
-  if (path === '/works' || path === '/tools') {
-    return (
-      <>
-        <SiteNav />
-        <BackgroundMusic />
-        {path === '/tools' ? <ToolsPage /> : <WorksIndex />}
-        <CommandPalette />
-      </>
-    )
-  }
-
-  const featuredProjects = projects.filter((project) => (
-    project.slug === 'bikes-r-us' || project.slug === 'ai-support-assistant'
-  ))
-
+  const archive = path === '/works' || path === '/tools'
+  const immersive = path === '' && !(import.meta.env.DEV && import.meta.env.VITE_ATELIER_3D)
   return (
     <>
-      <SiteNav />
+      {archive ? <SiteNav /> : <AtelierNav immersive={immersive} />}
       <BackgroundMusic />
-      <main>
-        <HeroScene />
-        <AboutStatement />
-
-        <section className="work-section" id="work">
-          <div className="section-shell work-heading">
-            <h2>Work that solves, not just decorates.</h2>
-          </div>
-          <div className="project-list">
-            {featuredProjects.map((project, index) => (
-              <ProjectChapter
-                key={project.slug}
-                project={project}
-                media={sceneMedia[projectMedia[project.slug] ?? 'experiment']}
-                index={index}
-              />
-            ))}
-          </div>
-          <div className="work-index-cta">
-            <p>Products, experiments, and motion work live in one growing archive.</p>
-            <a className="button button-primary" href="/works">View all works</a>
-          </div>
-          <AiSupportDemo />
-        </section>
-
-        <CapabilityIndex />
-        <ExperienceTimeline />
-        <ContactScene />
-      </main>
+      {archive ? (
+        path === '/tools' ? <ToolsPage /> : <WorksIndex />
+      ) : (
+        <main className="atelier-story">
+          {immersive ? <AstralOpening /> : <HeroScene />}
+          {immersive && <AboutStatement immersive />}
+          <SelectedWorks />
+          {!immersive && <AboutStatement />}
+          <ContactScene />
+          {immersive && <ClosingCard />}
+        </main>
+      )}
       <CommandPalette />
     </>
   )

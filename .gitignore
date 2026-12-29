@@ -4,6 +4,7 @@ dist/
 open-image-prompts/
 .superpowers/
 .worktrees/
+/tools/atelier-hydra/
 *.tsbuildinfo
 .env
 .env.*

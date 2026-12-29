@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react'
+import { monicaEverettProject } from '../data/motionProjects'
 
 type Command = {
   label: string
@@ -9,7 +10,7 @@ type Command = {
 }
 
 function homeHref(anchor: string) {
-  return window.location.pathname === '/' ? anchor : `/${anchor}`
+  return /^\/(2d\/?)?$/.test(window.location.pathname) ? anchor : `/${anchor}`
 }
 
 function commands(): Command[] {
@@ -20,7 +21,7 @@ function commands(): Command[] {
     { label: 'Tools', description: 'Explore useful utilities, including GPU Ticker', href: '/tools', group: 'Navigate' },
     { label: 'Skills', description: 'Explore capabilities and tools', href: homeHref('#skills'), group: 'Navigate' },
     { label: 'AI Support case study', description: 'Open the full product story', href: '/projects/ai-support-assistant', group: 'Projects' },
-    { label: 'Monica Everett film', description: 'Watch the cinematic motion edit', href: homeHref('#monica-everett'), group: 'Projects' },
+    { label: 'Monica Everett film', description: 'Watch the cinematic motion edit', href: monicaEverettProject.video, group: 'Projects' },
     { label: 'GitHub', description: 'View repositories and current work', href: 'https://github.com/firzenfu', group: 'Connect', external: true },
     { label: 'Contact', description: 'Start a conversation with Franky', href: homeHref('#contact'), group: 'Connect' },
   ]
@@ -52,6 +53,7 @@ export function CommandPalette() {
 
   useEffect(() => {
     const handleShortcut = (event: KeyboardEvent) => {
+      if (document.querySelector('dialog[open]')) return
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
         event.preventDefault()
         setOpen((current) => !current)
@@ -118,12 +120,11 @@ export function CommandPalette() {
         ref={triggerRef}
         className="command-trigger"
         type="button"
-        aria-label="Open command menu"
+        aria-label={`${shortcutModifier} K — Open command menu`}
         aria-haspopup="dialog"
         onClick={() => setOpen(true)}
       >
-        <span aria-hidden="true">{shortcutModifier}</span>
-        <span>K</span>
+        <span>{shortcutModifier} K</span>
       </button>
 
       {open && (

@@ -1,87 +1,78 @@
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
-import { useReducedMotion } from 'framer-motion'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { cleanup, render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { navigateToMailto } from '../lib/mailto'
 import { ContactScene } from './ContactScene'
 
-vi.mock('framer-motion', async () => {
-  const actual = await vi.importActual<typeof import('framer-motion')>('framer-motion')
-  return { ...actual, useReducedMotion: vi.fn(() => false) }
+vi.mock('../lib/mailto', async importOriginal => ({
+  ...await importOriginal<typeof import('../lib/mailto')>(),
+  navigateToMailto: vi.fn(),
+}))
+
+afterEach(() => {
+  cleanup()
+  vi.clearAllMocks()
 })
 
-class IntersectionObserverStub {
-  static instances: IntersectionObserverStub[] = []
-  private target?: Element
-
-  constructor(
-    private readonly callback: IntersectionObserverCallback,
-    readonly options?: IntersectionObserverInit,
-  ) {
-    IntersectionObserverStub.instances.push(this)
-  }
-
-  observe(target: Element) {
-    this.target = target
-  }
-
-  unobserve() {}
-  disconnect() {}
-
-  trigger(isIntersecting: boolean) {
-    if (!this.target) throw new Error('Observer target was not registered')
-    this.callback([
-      { isIntersecting, target: this.target } as IntersectionObserverEntry,
-    ], this as unknown as IntersectionObserver)
-  }
-}
-
 describe('ContactScene', () => {
-  beforeEach(() => {
-    IntersectionObserverStub.instances = []
-    vi.stubGlobal('IntersectionObserver', IntersectionObserverStub)
-  })
-
-  afterEach(() => {
-    cleanup()
-    vi.mocked(useReducedMotion).mockReturnValue(false)
-    vi.unstubAllGlobals()
-  })
-
-  it('mounts contact video only while the section is near the viewport', () => {
+  it('anchors the last chapter and loads its decorative artwork lazily', () => {
     render(<ContactScene />)
-
-    expect(screen.queryByTestId('scene-video')).not.toBeInTheDocument()
-    expect(screen.getByTestId('contact-atmosphere-poster')).toBeInTheDocument()
-    expect(IntersectionObserverStub.instances[0].options?.rootMargin).toBe('600px 0px')
-
-    act(() => IntersectionObserverStub.instances[0].trigger(true))
-    expect(screen.getByTestId('scene-video')).toBeInTheDocument()
-
-    act(() => IntersectionObserverStub.instances[0].trigger(false))
-    expect(screen.queryByTestId('scene-video')).not.toBeInTheDocument()
-    expect(screen.getByTestId('contact-atmosphere-poster')).toBeInTheDocument()
+    const scene = screen.getByRole('region', { name: 'Let’s talk.' })
+    expect(scene).toHaveAttribute('id', 'contact')
+    const artwork = scene.querySelector('img')
+    expect(artwork).toHaveAttribute('src', '/images/atelier-contact.webp')
+    expect(artwork).toHaveAttribute('loading', 'lazy')
+    expect(artwork).toHaveAttribute('alt', '')
+    expect(scene.querySelector('video')).toBeNull()
   })
 
-  it('keeps contact media on its poster without observing under reduced motion', () => {
-    vi.mocked(useReducedMotion).mockReturnValue(true)
-
+  it('keeps direct email and GitHub links available without the form', () => {
     render(<ContactScene />)
-
-    expect(IntersectionObserverStub.instances).toHaveLength(0)
-    expect(screen.queryByTestId('scene-video')).not.toBeInTheDocument()
-    expect(screen.getByTestId('contact-atmosphere-poster')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'firzenfu@gmail.com' })).toHaveAttribute('href', 'mailto:firzenfu@gmail.com')
+    const profile = screen.getByRole('link', { name: 'GitHub' })
+    expect(profile).toHaveAttribute('href', 'https://github.com/firzenfu')
+    expect(profile).toHaveAttribute('rel', 'noreferrer')
   })
 
-  it('does not retry a failed contact video after viewport re-entry', () => {
+  it('requires all fields and a valid email before opening a draft', async () => {
+    const user = userEvent.setup()
     render(<ContactScene />)
-    act(() => IntersectionObserverStub.instances[0].trigger(true))
+    const form = screen.getByRole('form', { name: 'Contact Franky Fu' })
+    const submit = screen.getByRole('button', { name: 'Send message' })
+    for (const field of ['Name', 'Email', 'Message']) {
+      expect(screen.getByRole('textbox', { name: field })).toBeRequired()
+    }
 
-    fireEvent.error(screen.getByTestId('scene-video'))
-    expect(screen.queryByTestId('scene-video')).not.toBeInTheDocument()
+    await user.click(submit)
+    expect(form).toBeInvalid()
+    await user.type(screen.getByLabelText('Name'), 'Ada')
+    await user.type(screen.getByLabelText('Email'), 'invalid-email')
+    await user.type(screen.getByLabelText('Message'), 'Hello')
+    await user.click(submit)
+    expect(screen.getByLabelText('Email')).toBeInvalid()
+    expect(navigateToMailto).not.toHaveBeenCalled()
+    expect(screen.getByRole('status')).toBeEmptyDOMElement()
+  })
 
-    act(() => IntersectionObserverStub.instances[0].trigger(false))
-    act(() => IntersectionObserverStub.instances[0].trigger(true))
+  it('keeps the message available if no mail app opens and clears the hint on edit', async () => {
+    const user = userEvent.setup()
+    render(<ContactScene />)
+    await user.tab()
+    expect(screen.getByLabelText('Name')).toHaveFocus()
+    await user.keyboard('Ada')
+    await user.tab()
+    await user.keyboard('ada@example.com')
+    await user.tab()
+    await user.keyboard('Hello & welcome!')
+    await user.tab()
+    await user.keyboard('{Enter}')
 
-    expect(screen.queryByTestId('scene-video')).not.toBeInTheDocument()
-    expect(screen.getByTestId('contact-atmosphere-poster')).toBeInTheDocument()
+    expect(navigateToMailto).toHaveBeenCalledTimes(1)
+    expect(navigateToMailto).toHaveBeenCalledWith(expect.stringContaining('Hello%20%26%20welcome!'))
+    expect(screen.getByRole('status')).toHaveTextContent(/finish sending in your mail app/i)
+    const message = screen.getByLabelText('Message')
+    expect(message).toHaveValue('Hello & welcome!')
+    await user.type(message, ' More details')
+    expect(screen.getByRole('status')).toBeEmptyDOMElement()
   })
 })

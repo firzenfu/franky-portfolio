@@ -16,6 +16,12 @@ npm install
 npm run dev
 ```
 
+## Astral Atelier
+
+The home page uses a local responsive portrait, a Canvas star field, an animated SVG glass star, five illustrated projects and a moonlit closing card. The 2D switch opens /2d. The full project archive is at /works.
+
+The optional dev:hydra and setup:hydra scripts require a separate private preview directory. Its engine, shaders, scene files and fonts stay out of Git and the production build. The public website runs independently of the preview.
+
 ## Production build
 
 ```bash
@@ -31,8 +37,4 @@ Replace the MP3 at the same public path to change the soundtrack, then rerun `np
 
 ## Video assets
 
-Temporary development videos come from [`ryota-kk/personal-homepage`](https://github.com/ryota-kk/personal-homepage) at pinned commit `efaa277681640156d3178cc45a0e4d8bdc1efd77`. Their URLs live only in `src/data/media.ts`. They are placeholders for local preview, and a license for republication has not been established.
-
-Before public launch, replace every temporary video with owned or properly licensed footage compressed for web delivery. Each scene must keep a local poster. The current manifest has no mobile-specific videos, so viewports below 768px intentionally show posters instead of downloading desktop MP4 files.
-
-Next Experiment intentionally has no rendered proof image until a real product screenshot exists. Do not substitute concept art or fake metrics as proof.
+The gallery plays the local Monica Everett film on request. Legacy development videos in src/data/media.ts are placeholders for isolated component tests. Keep these URLs out of the public site.
