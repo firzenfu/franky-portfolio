@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { motionValue } from 'framer-motion'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { cutEnd } from '../lib/introCut'
 import { PortraitParticles } from './PortraitParticles'
 
 vi.mock('./AtelierStardust', () => ({
@@ -42,10 +43,11 @@ function mount({ reduced = false, webgl = true, closing = false } = {}) {
     }
     disconnect() {}
   })
+  const progress = motionValue(0)
   const view = render(closing
     ? <PortraitParticles closing artwork={{ current: document.createElement('img') }} reduced={reduced} />
-    : <PortraitParticles artwork={{ current: document.createElement('div') }} progress={motionValue(0)} reduced={reduced} />)
-  return { ...view, visible, draw, dispose, trail }
+    : <PortraitParticles artwork={{ current: document.createElement('div') }} progress={progress} reduced={reduced} />)
+  return { ...view, visible, draw, dispose, trail, progress }
 }
 
 afterEach(() => {
@@ -76,6 +78,26 @@ describe('PortraitParticles', () => {
     visible(true)
     vi.advanceTimersByTime(100)
     expect(draw).toHaveBeenCalledTimes(1)
+  })
+
+  it('pauses the pinned portrait at the cut, resumes on reverse scroll and unsubscribes on unmount', () => {
+    const { visible, draw, progress, unmount } = mount()
+    visible(true)
+    vi.advanceTimersToNextFrame()
+    progress.set(cutEnd)
+    vi.advanceTimersToNextFrame()
+    progress.set(1)
+    vi.advanceTimersByTime(100)
+    expect(draw).toHaveBeenCalledTimes(1)
+
+    progress.set(cutEnd - .01)
+    vi.advanceTimersToNextFrame()
+    expect(draw).toHaveBeenCalledTimes(2)
+    unmount()
+    progress.set(1)
+    progress.set(0)
+    vi.advanceTimersByTime(100)
+    expect(draw).toHaveBeenCalledTimes(2)
   })
 
   it('pauses offscreen, resumes on return and stops on unmount', () => {

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { motion, type MotionStyle, type MotionValue } from 'framer-motion'
 import { GraduationCap, MapPin } from 'lucide-react'
 import { capabilities, experience } from '../data/portfolio'
 import { AtelierDialog } from './AtelierDialog'
@@ -43,7 +44,7 @@ function SkillsAndExperience({ onClose }: { onClose: () => void }) {
   )
 }
 
-export function AboutStatement({ immersive = false }: { immersive?: boolean }) {
+export function AboutStatement({ remaining }: { remaining?: MotionValue<number> }) {
   const [showSkills, setShowSkills] = useState(() => window.location.hash === '#skills')
 
   useEffect(() => {
@@ -57,9 +58,10 @@ export function AboutStatement({ immersive = false }: { immersive?: boolean }) {
     setShowSkills(false)
   }
 
-  if (immersive) {
+  if (remaining) {
     return (
-      <section id="about" className="astral-about" aria-label="Franky Fu">
+      <motion.section id="about" className="astral-about" aria-label="Franky Fu"
+        style={{ '--remaining': remaining } as MotionStyle}>
         <span id="skills" />
         <h2>Astral{' '}<br />Atelier</h2>
         <div className="astral-star"><OrbitalStar /></div>
@@ -73,7 +75,7 @@ export function AboutStatement({ immersive = false }: { immersive?: boolean }) {
           </div>
         </div>
         {showSkills && <SkillsAndExperience onClose={closeSkills} />}
-      </section>
+      </motion.section>
     )
   }
 

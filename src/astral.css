@@ -59,7 +59,13 @@
   background: #070e11;
 }
 
-.astral-opening {
+.astral-camera {
+  position: relative;
+  height: max(100dvh, 320px);
+  overflow: clip;
+}
+
+.astral-opening:not(.astral-track), .astral-camera {
   background:
     radial-gradient(ellipse 40% 76% at 101% 2%, #568e92, #1c393e 32%, transparent 76%),
     radial-gradient(ellipse 45% 70% at -8% 95%, #19373d, transparent 80%),
@@ -157,6 +163,76 @@
 .astral-bio span, .astral-bio a:hover { color: #91e9fa; }
 .astral-about + .gallery .star-passage-map { --dx: 0px; --dy: -46dvh; }
 
+@media (prefers-reduced-motion: no-preference) {
+  /* An oversized snap area lets a wheel or touch gesture stop anywhere
+     along this shot, while the gallery keeps its individual snap points. */
+  .atelier-story:has(.astral-track) {
+    --travel: 172dvh;
+  }
+  .astral-track {
+    z-index: 1;
+    height: calc(100dvh + var(--travel));
+    overflow: visible;
+    background: transparent;
+    pointer-events: none;
+  }
+  .astral-camera {
+    position: sticky;
+    top: 0;
+    height: 100dvh;
+  }
+  .astral-track .astral-next {
+    pointer-events: auto;
+    bottom: calc(var(--travel) + max(2.5svh, env(safe-area-inset-bottom)));
+  }
+  .astral-next:focus-visible { opacity: 1 !important; }
+  /* Snap only at the bottom edge. Using the whole overlapping About panel
+     as a snap target would skip the last viewport of the transition. */
+  .atelier-story > .astral-about { scroll-snap-align: none; }
+  .astral-track::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    height: 1px;
+    scroll-snap-align: end;
+    scroll-snap-stop: always;
+  }
+  .astral-about {
+    --pin: calc(-1 * var(--travel) * var(--remaining, 0));
+    --title-lift: 40dvh;
+    --bio-lift: 88dvh;
+    --inset: 11vw;
+    margin-top: -100dvh;
+    overflow: visible;
+    background: #070e11;
+  }
+  .astral-about::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    translate: 0 var(--pin);
+    background:
+      radial-gradient(ellipse at 50% 50%, #11202d, transparent 49%),
+      radial-gradient(ellipse at 105% 90%, #17363c, transparent 48%), #070e11;
+  }
+  .astral-about h2 {
+    translate: calc(1.5 * var(--inset) * var(--remaining)) calc(var(--pin) + var(--title-lift) * var(--remaining));
+  }
+  .astral-star {
+    translate: 0 var(--pin);
+    transform: perspective(1200px) rotateY(calc(var(--remaining) * 270deg));
+    scale: clamp(.14, calc(1.72 - 1.9 * var(--remaining)), 1);
+    pointer-events: none;
+  }
+  .astral-bio {
+    translate: calc(-1 * var(--inset) * var(--remaining)) calc(var(--pin) + var(--bio-lift) * var(--remaining));
+  }
+  .astral-bio > div {
+    translate: 0 calc(30dvh * var(--remaining));
+  }
+}
+
 @media (max-aspect-ratio: 1/1) {
   .astral-art {
     --nib-x: 66.5%;
@@ -173,6 +249,9 @@
 
 @media (max-aspect-ratio: 1/1), (max-width: 720px) and (min-height: 535px) {
   .astral-about {
+    --title-lift: 31dvh;
+    --bio-lift: 28dvh;
+    --inset: 0px;
     grid-template-columns: 1fr;
     justify-items: center;
     align-content: center;

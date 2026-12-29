@@ -5,6 +5,7 @@ precision highp int;
 uniform vec4 view;   // CSS width and height, display scale, portrait flag
 uniform vec4 art;    // displayed image rectangle, in canvas coordinates
 uniform vec4 motion; // seconds, scroll progress and camera offset
+uniform vec4 cut;    // midpoint and slope of the diagonal reveal
 uniform vec3 trail[6];
 uniform bool closing;
 out vec4 light;
@@ -133,6 +134,13 @@ void main() {
   }
   p += bend / aspect * (.048 + .17 * depth);
 
+  // Draw scattered grains into a narrow, irregular wave just above the cut.
+  float sweep = smoothstep(.14, .38, motion.y) * (1. - smoothstep(.79, .93, motion.y));
+  float fringe = sweep * (1. - smoothstep(.06, .19, f.x));
+  float edge = cut.x + cut.y * (1. - 2. * p.x);
+  p.y = mix(p.y, edge - .002 - .055 * s.x * s.x + .009 * wave, fringe);
+  energy += fringe * .52;
+
   float mask = portraitMask(p);
   float glimmer = .5 + .5 * sin(6.283 * s.y + (1.1 + f.x * 1.35) * t);
   float flash = pow(glimmer, 7.) * pow(f.y, 10.);
@@ -144,11 +152,11 @@ void main() {
   alpha *= 1. - .63 * smoothstep(.80, 1., p.y);
   alpha *= .34 + .66 * smoothstep(.01, .20, p.y);
   alpha *= 1. - .68 * smoothstep(.65, .96, p.y) * (1. - smoothstep(.0, .095, abs(p.x - .5)));
-  alpha *= 1. - smoothstep(.2, .95, motion.y);
+  alpha *= 1. - smoothstep(.59, .96, motion.y);
   vec3 gold = mix(vec3(.45, .69, .17), vec3(1., .86, .48), s.x);
   vec3 cool = mix(vec3(.11, .34, .96), vec3(.32, 1., .95), r.x);
   float blue = smoothstep(.76, .98, .66 * f.x + .34 * pulse);
-  vec3 color = mix(gold, cool, min(1., blue + 2. * spark));
+  vec3 color = mix(gold, cool, min(1., blue + 2. * spark + .58 * fringe));
   color = mix(color, vec3(.95, 1., .91), .4 * f.z + .36 * flash);
   if (thread) color = mix(vec3(.2, .6, .93), vec3(.88, 1., 1.), glint);
   light = vec4(color, min(.94, alpha * (1. + 1.7 * spark)) * mask);

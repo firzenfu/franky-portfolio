@@ -35,7 +35,6 @@ function App() {
       ) : (
         <main className="atelier-story">
           {immersive ? <AstralOpening /> : <HeroScene />}
-          {immersive && <AboutStatement immersive />}
           <SelectedWorks />
           {!immersive && <AboutStatement />}
           <ContactScene />
