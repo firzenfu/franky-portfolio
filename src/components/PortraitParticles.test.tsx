@@ -1,24 +1,26 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { motionValue } from 'framer-motion'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { OpeningParticles } from './OpeningParticles'
+import { PortraitParticles } from './PortraitParticles'
 
 vi.mock('./AtelierStardust', () => ({
   AtelierStardust: () => <canvas data-testid="fallback-dust" />,
 }))
 
-function mount({ reduced = false, webgl = true } = {}) {
+function mount({ reduced = false, webgl = true, closing = false } = {}) {
   vi.useFakeTimers({ toFake: ['requestAnimationFrame', 'cancelAnimationFrame'] })
   vi.stubGlobal('matchMedia', () => ({ matches: false }))
   vi.stubGlobal('WebGL2RenderingContext', class {})
   const noop = () => {}
   const draw = vi.fn()
   const dispose = vi.fn()
+  const trail = new Float32Array(3)
   const gl = {
     createProgram: () => ({}), createShader: () => ({}), getProgramParameter: () => true,
     shaderSource: noop, compileShader: noop, attachShader: noop, deleteShader: noop,
     linkProgram: noop, useProgram: noop, enable: noop, blendFuncSeparate: noop,
-    getUniformLocation: noop, viewport: noop, uniform4f: noop, uniform3fv: noop,
+    getUniformLocation: noop, viewport: noop, uniform4f: noop, uniform1i: noop,
+    uniform3fv: (_location: unknown, wake: Float32Array) => trail.set(wake.subarray(0, 3)),
     clear: noop, drawArrays: draw, deleteProgram: dispose,
   } as unknown as WebGL2RenderingContext
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(webgl ? gl : null)
@@ -35,14 +37,15 @@ function mount({ reduced = false, webgl = true } = {}) {
     constructor(private resize: () => void) {}
     observe(canvas: HTMLCanvasElement) {
       Object.defineProperties(canvas, { clientWidth: { value: 800 }, clientHeight: { value: 600 } })
-      canvas.getBoundingClientRect = () => new DOMRect(0, 0, 800, 600)
+      canvas.getBoundingClientRect = () => new DOMRect(0, closing ? 100 : 0, 800, 600)
       this.resize()
     }
     disconnect() {}
   })
-  const artwork = { current: document.createElement('div') }
-  const view = render(<OpeningParticles artwork={artwork} progress={motionValue(0)} reduced={reduced} />)
-  return { ...view, visible, draw, dispose }
+  const view = render(closing
+    ? <PortraitParticles closing artwork={{ current: document.createElement('img') }} reduced={reduced} />
+    : <PortraitParticles artwork={{ current: document.createElement('div') }} progress={motionValue(0)} reduced={reduced} />)
+  return { ...view, visible, draw, dispose, trail }
 }
 
 afterEach(() => {
@@ -52,7 +55,22 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-describe('OpeningParticles', () => {
+describe('PortraitParticles', () => {
+  it('maps the pointer to the closing canvas after scrolling and ignores moves outside it', () => {
+    vi.stubGlobal('scrollY', 5000)
+    const { visible, trail } = mount({ closing: true })
+    visible(true)
+    const move = (clientX: number, clientY: number) => {
+      fireEvent.pointerMove(window, { isPrimary: true, clientX, clientY })
+      vi.advanceTimersToNextFrame()
+      return [trail[0], trail[1]]
+    }
+    expect(move(400, 400)).toEqual([.5, .5])
+    expect(trail[2]).toBeGreaterThan(0)
+    expect(move(200, 250)).toEqual([.25, .25])
+    expect(move(400, 50)).toEqual([.25, .25])
+  })
+
   it('draws one static frame for reduced motion', () => {
     const { visible, draw } = mount({ reduced: true })
     visible(true)

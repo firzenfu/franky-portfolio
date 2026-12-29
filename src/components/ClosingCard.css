@@ -47,6 +47,13 @@
   background: linear-gradient(#040c19b3, transparent 24%, transparent 42%, #040c19a6 69%, #040c19ed);
 }
 
+/* Keep the gold and cyan highlights above the photo gradient, then soften
+   them behind the signature and links. */
+.closing-card__sky .portrait-particles {
+  z-index: 1;
+  mask-image: linear-gradient(#000 50%, #0008 69%, #0005 85%, #0009);
+}
+
 .closing-card__signoff {
   margin: 0;
   text-align: center;

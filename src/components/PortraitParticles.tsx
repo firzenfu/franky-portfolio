@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState, type RefObject } from 'react'
 import type { MotionValue } from 'framer-motion'
 import { AtelierStardust } from './AtelierStardust'
-import vertex from './opening.vert?raw'
-import fragment from './opening.frag?raw'
+import vertex from './portrait.vert?raw'
+import fragment from './portrait.frag?raw'
 
 type Props = {
-  artwork: RefObject<HTMLDivElement | null>
-  progress: MotionValue<number>
+  artwork: RefObject<HTMLElement | null>
+  progress?: MotionValue<number>
+  closing?: boolean
   reduced: boolean
 }
 
@@ -35,7 +36,7 @@ function makeProgram(gl: WebGL2RenderingContext) {
   return program
 }
 
-export function OpeningParticles({ artwork, progress, reduced }: Props) {
+export function PortraitParticles({ artwork, progress, reduced, closing = false }: Props) {
   const ref = useRef<HTMLCanvasElement>(null)
   const [fallback, setFallback] = useState(false)
 
@@ -61,6 +62,7 @@ export function OpeningParticles({ artwork, progress, reduced }: Props) {
     const bounds = uniform('art')
     const motion = uniform('motion')
     const trail = uniform('trail[0]')
+    gl.uniform1i(uniform('closing'), closing ? 1 : 0)
     // Each sample stores a position in viewport units and the remaining impulse.
     const wake = new Float32Array(6 * 3)
     let width = 0, height = 0, count = 0, lastScroll = -1
@@ -72,9 +74,9 @@ export function OpeningParticles({ artwork, progress, reduced }: Props) {
       const dt = previous ? Math.min((now - previous) / 1000, .06) : 0
       previous = now
       time += dt
-      const scroll = reduced ? 0 : progress.get()
+      const scroll = reduced ? 0 : progress?.get() ?? 0
       if (scroll !== lastScroll) {
-        // Follow the actual responsive crop and the scale around the tip of the pen.
+        // Both face masks follow their own image's responsive crop.
         const picture = art.getBoundingClientRect()
         const rect = canvas.getBoundingClientRect()
         gl.uniform4f(bounds, (picture.left - rect.left) / rect.width, (picture.top - rect.top) / rect.height,
@@ -121,9 +123,11 @@ export function OpeningParticles({ artwork, progress, reduced }: Props) {
       sync()
     }
     const move = (event: PointerEvent) => {
-      if (!count || !visible || !event.isPrimary || progress.get() > .2) return
-      const nextX = event.clientX / width
-      const nextY = (event.clientY + window.scrollY) / height
+      if (!count || !visible || !event.isPrimary || (progress?.get() ?? 0) > .2) return
+      const rect = canvas.getBoundingClientRect()
+      const nextX = (event.clientX - rect.left) / rect.width
+      const nextY = (event.clientY - rect.top) / rect.height
+      if (nextX < 0 || nextX > 1 || nextY < 0 || nextY > 1) return
       if (strength < .02) {
         for (let i = 0; i < wake.length; i += 3) {
           wake[i] = nextX
@@ -159,7 +163,7 @@ export function OpeningParticles({ artwork, progress, reduced }: Props) {
       window.removeEventListener('pointerdown', move)
       gl.deleteProgram(program)
     }
-  }, [artwork, progress, reduced, fallback])
+  }, [artwork, progress, reduced, closing, fallback])
 
-  return fallback ? <AtelierStardust /> : <canvas className="opening-particles" ref={ref} aria-hidden="true" />
+  return fallback ? <AtelierStardust /> : <canvas className="portrait-particles" ref={ref} aria-hidden="true" />
 }

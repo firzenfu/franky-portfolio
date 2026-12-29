@@ -6,6 +6,7 @@ uniform vec4 view;   // CSS width and height, display scale, portrait flag
 uniform vec4 art;    // displayed image rectangle, in canvas coordinates
 uniform vec4 motion; // seconds, scroll progress and camera offset
 uniform vec3 trail[6];
+uniform bool closing;
 out vec4 light;
 out vec3 lens;
 
@@ -24,11 +25,17 @@ vec3 random3(uint n) {
 // Anchor the masks in the two illustrations, not the window. This keeps
 // the eyes and lips clear even when the picture zooms or switches crops.
 float portraitMask(vec2 p) {
+  vec2 ratio = vec2(1., art.w * view.y / (art.z * view.x));
+  vec2 uv = (p - art.xy) / art.zw;
+  if (closing) {
+    // Coordinates on the moonlit artwork, including its narrow mobile crop.
+    float leftFace = length((uv - vec2(.391, .289)) * ratio);
+    float rightFace = length((uv - vec2(.695, .17)) * ratio);
+    return smoothstep(.053, .107, min(leftFace, rightFace));
+  }
   vec2 a = mix(vec2(.736, .18), vec2(.706, .168), view.w);
   vec2 b = mix(vec2(.862, .33), vec2(.888, .226), view.w);
   vec2 mouth = mix(vec2(.77, .435), vec2(.743, .263), view.w);
-  vec2 ratio = vec2(1., art.w * view.y / (art.z * view.x));
-  vec2 uv = (p - art.xy) / art.zw;
   vec2 q = (uv - a) * ratio;
   vec2 axis = (b - a) * ratio;
   float eyes = length(q - axis * clamp(dot(q, axis) / dot(axis, axis), -.16, 1.16));
@@ -99,18 +106,18 @@ void main() {
   // then settle back to gold once the wake passes.
   vec2 aspect = view.xy / min(view.x, view.y);
   // A pair of fine, twisting filaments runs through the drifting dust.
-  // Both strands taper into the light on the tip of the pen.
+  // The strands meet at the pen on the opening or the star on the card.
   bool thread = id % 11u == 0u;
   float glint = 0.;
   if (thread) {
-    vec2 nib = art.xy + art.zw * mix(vec2(.5575, .875), vec2(.665, .525), view.w);
+    vec2 anchor = closing ? vec2(.5, .61) : art.xy + art.zw * mix(vec2(.5575, .875), vec2(.665, .525), view.w);
     float h = r.x * 1.04 - .18;
     float turn = h * 8.4 + .47 * t;
     float side = (id % 2u == 0u ? 1. : -1.);
     float width = .12 * sin(7. * h);
     float twist = width * side * sin(turn);
     glint = pow(.5 + .5 * cos(turn * 2. + .9 * t), 4.);
-    p = nib + vec2(twist - .033 * h, -h) / aspect + .035 * drift;
+    p = anchor + vec2(twist - .033 * h, -h) / aspect + .035 * drift;
     p.x += motion.z * width * cos(turn) * side / aspect.x;
     p.x -= .12 * view.w * h;
     energy = .34 + .82 * glint;

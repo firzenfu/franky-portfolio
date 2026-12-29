@@ -1,7 +1,7 @@
 import { useRef } from 'react'
 import { motion, useScroll, useTransform } from 'framer-motion'
 import { useMediaQuery } from '../hooks/useMediaQuery'
-import { OpeningParticles } from './OpeningParticles'
+import { PortraitParticles } from './PortraitParticles'
 
 export function AstralOpening() {
   const ref = useRef<HTMLElement>(null)
@@ -23,7 +23,7 @@ export function AstralOpening() {
         <span className="atelier-earring" />
         <span className="atelier-nib" />
       </motion.div>
-      <OpeningParticles artwork={artwork} progress={scrollYProgress} reduced={reduced} />
+      <PortraitParticles artwork={artwork} progress={scrollYProgress} reduced={reduced} />
       <a className="astral-next" href="#about" aria-label="About Franky Fu">
         <svg viewBox="0 0 30 54" aria-hidden="true">
           <path d="M15 0v34M8 29l7 7 7-7" fill="none" stroke="currentColor" />
