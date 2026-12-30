@@ -8,6 +8,40 @@
 }
 
 .is-orbit .gallery-anchor { scroll-snap-stop: always; }
+.gallery-track { display: contents; }
+@media (prefers-reduced-motion: no-preference) {
+  /* Only the stage overlaps About. #work and all five stops stay in place. */
+  .gallery.is-orbit { margin-top: -100dvh; background: transparent; scroll-snap-align: none; }
+  /* Snap the bottom edge of the first view. A start-aligned stop here
+     would take the last viewport away from the free-scroll area. */
+  .is-orbit .gallery-anchor:first-child { scroll-snap-align: none; }
+  .is-orbit::before {
+    content: '';
+    position: absolute;
+    top: calc(100dvh - 1px);
+    height: 1px;
+    width: 1px;
+    scroll-snap-align: end;
+    scroll-snap-stop: always;
+    pointer-events: none;
+  }
+  .is-orbit .gallery-track {
+    display: block;
+    position: absolute;
+    inset: calc(-1 * var(--passage)) 0 0;
+    pointer-events: none;
+  }
+  .is-orbit .gallery-stage { pointer-events: var(--work-input, auto); }
+  .is-orbit .orbit::after { opacity: clamp(0, 4 * var(--arrival) - 2.8, 1); }
+  .is-orbit .orbit :is(.project-finder, .orbit-status, .orbit-controls) {
+    opacity: clamp(0, 5 * var(--arrival) - 3.75, 1);
+  }
+  .is-orbit .orbit[data-opening="true"] :is(.project-finder, .orbit-status, .orbit-controls) { opacity: 0; }
+  .is-orbit .orbit-still {
+    translate: -50% calc(-50% + 64dvh * (1 - var(--arrival)));
+    rotate: calc(12deg * (var(--arrival) - 1));
+  }
+}
 .is-orbit .gallery-stage {
   padding: 0;
   display: block;

@@ -1,4 +1,6 @@
 import './scenes.css'
+import { useRef } from 'react'
+import { useScroll } from 'framer-motion'
 import { AboutStatement } from './components/AboutStatement'
 import { AiSupportCaseStudy } from './components/AiSupportCaseStudy'
 import { AtelierNav } from './components/AtelierNav'
@@ -12,6 +14,18 @@ import { SelectedWorks } from './components/SelectedWorks'
 import { SiteNav } from './components/SiteNav'
 import { ToolsPage } from './components/ToolsPage'
 import { WorksIndex } from './components/WorksIndex'
+
+function ImmersiveChapters() {
+  const travel = useRef<HTMLDivElement>(null)
+  const { scrollYProgress } = useScroll({ target: travel, offset: ['start end', 'end end'] })
+  return (
+    <>
+      <AstralOpening passage={{ travel, progress: scrollYProgress }} />
+      <SelectedWorks arrival={scrollYProgress} />
+      <ClosingSequence />
+    </>
+  )
+}
 
 function App() {
   const path = window.location.pathname.replace(/\/$/, '')
@@ -34,10 +48,14 @@ function App() {
         path === '/tools' ? <ToolsPage /> : <WorksIndex />
       ) : (
         <main className="atelier-story">
-          {immersive ? <AstralOpening /> : <HeroScene />}
-          <SelectedWorks immersive={immersive} />
-          {!immersive && <AboutStatement />}
-          {immersive ? <ClosingSequence /> : <ContactScene />}
+          {immersive ? <ImmersiveChapters /> : (
+            <>
+              <HeroScene />
+              <SelectedWorks />
+              <AboutStatement />
+              <ContactScene />
+            </>
+          )}
         </main>
       )}
       <CommandPalette />

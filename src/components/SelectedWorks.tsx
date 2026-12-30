@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties, type TouchEvent } from 'react'
-import { motion, useInView, useMotionValueEvent, useScroll, useTransform, type MotionValue } from 'framer-motion'
+import { motion, useInView, useMotionValueEvent, useScroll, useTransform, type MotionStyle, type MotionValue } from 'framer-motion'
+import { cutPath } from '../lib/introCut'
 import { artSource, scenes } from './orbit/projects'
 import { OrbitGallery } from './orbit/OrbitGallery'
 import { projects } from '../data/portfolio'
@@ -15,6 +16,7 @@ const colors = scenes.map(scene => scene.color)
 const starLocations = [[72.25, 16.55], [82, 24.05], [75.8, 34.5], [83, 42.3]]
 const hashIndex = () => scenes.findIndex(scene => location.hash === '#work-' + scene.id)
 const count = (n: number) => String(n).padStart(2, '0')
+const controlsReady = .82
 
 function ProjectDetails({ scene, onClose }: { scene: typeof scenes[number]; onClose: () => void }) {
   if (scene.id === skyfallProject.id) {
@@ -85,12 +87,18 @@ function LakeScene({ position, order, visited }: {
   )
 }
 
-export function SelectedWorks({ immersive = false }: { immersive?: boolean }) {
+export function SelectedWorks({ arrival }: { arrival?: MotionValue<number> }) {
+  const immersive = !!arrival
   const ref = useRef<HTMLElement>(null)
   const touch = useRef<{x: number; y: number} | null>(null)
   const [index, setIndex] = useState(() => Math.max(0, hashIndex()))
   const stage = useRef<HTMLDivElement>(null)
   const reduced = useMediaQuery('(prefers-reduced-motion: reduce)')
+  const cut = useTransform(() => {
+    const p = arrival?.get() ?? 1
+    return p >= .92 ? 'none' : cutPath(.1 + p * .91, 'below')
+  })
+  const canInteract = useTransform(() => (arrival?.get() ?? 1) >= controlsReady ? 'auto' : 'none')
   // The last stop starts one panel before the end, including on short screens.
   const lastStop = (scenes.length - 1) / scenes.length
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', [lastStop, 0]] })
@@ -155,6 +163,7 @@ export function SelectedWorks({ immersive = false }: { immersive?: boolean }) {
     setVisited(true)
     function keyDown(event: KeyboardEvent) {
       if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.defaultPrevented) return
+      if (arrival && !reduced && arrival.get() < controlsReady) return
       if (document.querySelector('[aria-modal="true"], dialog[open]')) return
       if ((event.target as Element)?.closest?.('input, textarea, select, [contenteditable]')) return
       if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return
@@ -163,7 +172,7 @@ export function SelectedWorks({ immersive = false }: { immersive?: boolean }) {
     }
     window.addEventListener('keydown', keyDown)
     return () => window.removeEventListener('keydown', keyDown)
-  }, [inView, index, details, reduced, immersive])
+  }, [inView, index, details, reduced, arrival])
 
   function onTouchEnd(event: TouchEvent) {
     const start = touch.current
@@ -176,32 +185,28 @@ export function SelectedWorks({ immersive = false }: { immersive?: boolean }) {
 
   const action = <>{isFilm ? 'Watch film' : 'View project'} <span aria-hidden="true">↗</span></>
   const artLabel = (isFilm ? 'Play ' : 'Open ') + active.title
-  return (
-    <section
-      className={immersive ? 'gallery is-orbit' : 'gallery'} id="work" ref={ref}
-      aria-label="Selected works" aria-roledescription="carousel"
-      data-art={active.art}
-      style={{ '--starlight': active.color, '--slides': scenes.length } as CSSProperties}
+  const galleryStage = (
+    <motion.div
+      className="gallery-stage" ref={stage}
+      style={arrival && !reduced ? { clipPath: cut, '--arrival': arrival, '--work-input': canInteract } as MotionStyle : undefined}
+      onFocus={event => {
+        if (arrival && !reduced && arrival.get() < controlsReady && event.target.matches(':focus-visible')) {
+          ref.current?.scrollIntoView?.({ block: 'start', behavior: 'instant' })
+        }
+      }}
+      onTouchStart={event => {
+        if ((event.target as Element).closest?.('.project-finder')) return
+        const point = event.touches[0]
+        touch.current = event.touches.length === 1 ? { x: point.clientX, y: point.clientY } : null
+      }}
+      onTouchEnd={onTouchEnd}
+      onTouchCancel={() => { touch.current = null }}
     >
-      {scenes.map((scene, i) => (
-        <span className="gallery-anchor" id={'work-' + scene.id} key={scene.id} style={{ top: (100 * i / scenes.length) + '%' }} />
-      ))}
-      <StarPassage target={ref} />
-      <div
-        className="gallery-stage" ref={stage}
-        onTouchStart={event => {
-          if ((event.target as Element).closest?.('.project-finder')) return
-          const point = event.touches[0]
-          touch.current = event.touches.length === 1 ? { x: point.clientX, y: point.clientY } : null
-        }}
-        onTouchEnd={onTouchEnd}
-        onTouchCancel={() => { touch.current = null }}
-      >
-        {immersive ? (
-          <OrbitGallery index={index} position={position} choose={choose} reduced={reduced}
-            onOpen={opensDialog ? () => setDetails(active) : undefined}
-            film={isFilm} paused={!!details} />
-        ) : <>
+      {immersive ? (
+        <OrbitGallery index={index} position={position} arrival={arrival} choose={choose} reduced={reduced}
+          onOpen={opensDialog ? () => setDetails(active) : undefined}
+          film={isFilm} paused={!!details} />
+      ) : <>
         <div className="gallery-sky">
           {visited && !reduced && <img src="/images/atelier-lake.webp" alt="" draggable={false} />}
           {scenes.map((scene, i) => (visited || active === scene) && (
@@ -258,8 +263,22 @@ export function SelectedWorks({ immersive = false }: { immersive?: boolean }) {
             </button>
           ))}
         </motion.nav>
-        </>}
-      </div>
+      </>}
+    </motion.div>
+  )
+
+  return (
+    <section
+      className={immersive ? 'gallery is-orbit' : 'gallery'} id="work" ref={ref}
+      aria-label="Selected works" aria-roledescription="carousel"
+      data-art={active.art}
+      style={{ '--starlight': active.color, '--slides': scenes.length } as CSSProperties}
+    >
+      {scenes.map((scene, i) => (
+        <span className="gallery-anchor" id={'work-' + scene.id} key={scene.id} style={{ top: (100 * i / scenes.length) + '%' }} />
+      ))}
+      {!immersive && <StarPassage target={ref} />}
+      <div className="gallery-track">{galleryStage}</div>
       {details && <ProjectDetails scene={details} onClose={() => setDetails(null)} />}
     </section>
   )

@@ -1,9 +1,12 @@
-import { useEffect, useState } from 'react'
-import { motion, type MotionStyle, type MotionValue } from 'framer-motion'
+import { useEffect, useState, type RefObject } from 'react'
+import { motion, useTransform, type MotionStyle, type MotionValue } from 'framer-motion'
 import { GraduationCap, MapPin } from 'lucide-react'
 import { capabilities, experience } from '../data/portfolio'
 import { AtelierDialog } from './AtelierDialog'
 import { OrbitalStar } from './OrbitalStar'
+import { PassageDust } from './PassageDust'
+import { useMediaQuery } from '../hooks/useMediaQuery'
+import { usePinnedPanel } from '../hooks/usePinnedPanel'
 import '../about.css'
 
 function SkillsAndExperience({ onClose }: { onClose: () => void }) {
@@ -44,8 +47,13 @@ function SkillsAndExperience({ onClose }: { onClose: () => void }) {
   )
 }
 
-export function AboutStatement({ remaining }: { remaining?: MotionValue<number> }) {
+export type WorkPassage = { travel: RefObject<HTMLDivElement | null>; progress: MotionValue<number> }
+
+export function AboutStatement({ remaining, passage }: { remaining?: MotionValue<number>; passage?: WorkPassage }) {
   const [showSkills, setShowSkills] = useState(() => window.location.hash === '#skills')
+  const reduced = useMediaQuery('(prefers-reduced-motion: reduce)')
+  const panel = usePinnedPanel(!!passage && !reduced)
+  const bioInput = useTransform(() => (passage?.progress.get() ?? 0) > .38 ? 'none' : 'auto')
 
   useEffect(() => {
     const syncSkills = () => setShowSkills(window.location.hash === '#skills')
@@ -58,22 +66,31 @@ export function AboutStatement({ remaining }: { remaining?: MotionValue<number> 
     setShowSkills(false)
   }
 
-  if (remaining) {
+  if (remaining && passage) {
     return (
       <motion.section id="about" className="astral-about" aria-label="Franky Fu"
-        style={{ '--remaining': remaining } as MotionStyle}>
+        style={reduced ? undefined : { '--remaining': remaining, '--departure': passage.progress } as MotionStyle}
+        onFocus={event => {
+          if (!reduced && passage.progress.get() > .24 && event.target.matches('a:focus-visible')) {
+            event.currentTarget.scrollIntoView?.({ block: 'start', behavior: 'instant' })
+          }
+        }}>
         <span id="skills" />
-        <h2>Astral{' '}<br />Atelier</h2>
-        <div className="astral-star"><OrbitalStar /></div>
-        <div className="astral-bio">
-          <p>Franky Fu <span>/</span> Edmonton</p>
-          <p>Software Developer</p>
-          <p>Interactive web experiences, practical AI tools and films.</p>
-          <div>
-            <a href="#skills" aria-haspopup="dialog">Skills &amp; experience <span aria-hidden="true">↗</span></a>
-            <a href="#contact">Contact <span aria-hidden="true">↓</span></a>
+        <div className="astral-panel" ref={panel}>
+          <h2>Astral{' '}<br />Atelier</h2>
+          <div className="astral-star"><OrbitalStar /></div>
+          <div className="astral-bio">
+            <p>Franky Fu <span>/</span> Edmonton</p>
+            <p>Software Developer</p>
+            <p>Interactive web experiences, practical AI tools and films.</p>
+            <motion.div style={reduced ? undefined : { pointerEvents: bioInput }}>
+              <a href="#skills" aria-haspopup="dialog">Skills &amp; experience <span aria-hidden="true">↗</span></a>
+              <a href="#contact">Contact <span aria-hidden="true">↓</span></a>
+            </motion.div>
           </div>
+          {!reduced && <PassageDust progress={passage.progress} />}
         </div>
+        <div className="work-passage" ref={passage.travel} aria-hidden="true" />
         {showSkills && <SkillsAndExperience onClose={closeSkills} />}
       </motion.section>
     )

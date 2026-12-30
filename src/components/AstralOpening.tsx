@@ -1,11 +1,11 @@
 import { useRef } from 'react'
 import { motion, useScroll, useTransform } from 'framer-motion'
 import { useMediaQuery } from '../hooks/useMediaQuery'
-import { AboutStatement } from './AboutStatement'
+import { AboutStatement, type WorkPassage } from './AboutStatement'
 import { PortraitParticles } from './PortraitParticles'
 import { cutPath } from '../lib/introCut'
 
-export function AstralOpening() {
+export function AstralOpening({ passage }: { passage: WorkPassage }) {
   const ref = useRef<HTMLElement>(null)
   const artwork = useRef<HTMLDivElement>(null)
   const reduced = useMediaQuery('(prefers-reduced-motion: reduce)')
@@ -41,7 +41,7 @@ export function AstralOpening() {
           </svg>
         </motion.a>
       </section>
-      <AboutStatement remaining={remaining} />
+      <AboutStatement remaining={remaining} passage={passage} />
     </>
   )
 }

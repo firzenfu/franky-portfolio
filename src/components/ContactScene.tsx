@@ -1,4 +1,5 @@
-import { useLayoutEffect, useRef, useState, type FormEvent, type RefObject } from 'react'
+import { useState, type FormEvent, type RefObject } from 'react'
+import { usePinnedPanel } from '../hooks/usePinnedPanel'
 import { motion, useTransform, type MotionStyle, type MotionValue } from 'framer-motion'
 import { buildMailtoUrl, navigateToMailto } from '../lib/mailto'
 import '../contact.css'
@@ -27,22 +28,7 @@ export function ContactScene({ exit }: { exit?: Exit }) {
 
 function ContactPanel({ pin }: { pin: boolean }) {
   const [showMailHint, setShowMailHint] = useState(false)
-  const panel = useRef<HTMLDivElement>(null)
-
-  // A tall form must scroll to its last link before sticking. Measure only
-  // on layout changes (including a resized textarea), never during scrolling.
-  useLayoutEffect(() => {
-    const node = panel.current
-    if (!pin || !node) return
-    const measure = () => node.style.setProperty('--panel-height', node.getBoundingClientRect().height + 'px')
-    measure()
-    const observer = window.ResizeObserver && new ResizeObserver(measure)
-    observer?.observe(node, { box: 'border-box' })
-    return () => {
-      observer?.disconnect()
-      node.style.removeProperty('--panel-height')
-    }
-  }, [pin])
+  const panel = usePinnedPanel(pin)
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()

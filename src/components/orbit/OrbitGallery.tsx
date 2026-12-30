@@ -9,6 +9,7 @@ import './orbit.css'
 type Props = {
   index: number
   position: MotionValue<number>
+  arrival: MotionValue<number>
   choose: (index: number) => void
   onOpen?: () => void
   reduced: boolean
@@ -18,7 +19,7 @@ type Props = {
 
 const number = (n: number) => String(n).padStart(2, '0')
 
-export function OrbitGallery({ index, position, choose, onOpen, reduced, film, paused }: Props) {
+export function OrbitGallery({ index, position, arrival, choose, onOpen, reduced, film, paused }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const ring = useRef<Ring | null>(null)
   const pending = useRef<number | null>(null)
@@ -78,7 +79,7 @@ export function OrbitGallery({ index, position, choose, onOpen, reduced, film, p
     const fail = () => { if (alive) setFailed(true) }
     import('./ring').then(({ createRing }) => {
       if (!alive) return
-      ring.current = createRing(node, position, n => selection.current(n), () => {
+      ring.current = createRing(node, position, arrival, n => selection.current(n), () => {
         if (alive) setReady(true)
       }, fail)
     }).catch(fail)
@@ -88,7 +89,7 @@ export function OrbitGallery({ index, position, choose, onOpen, reduced, film, p
       ring.current = null
       setReady(false)
     }
-  }, [position, near, reduced, failed])
+  }, [position, arrival, near, reduced, failed])
 
   return (
     <div className="orbit" data-ready={animated} data-opening={opening}>
