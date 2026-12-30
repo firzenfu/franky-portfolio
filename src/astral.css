@@ -166,7 +166,7 @@
 @media (prefers-reduced-motion: no-preference) {
   /* An oversized snap area lets a wheel or touch gesture stop anywhere
      along this shot, while the gallery keeps its individual snap points. */
-  .atelier-story:has(.astral-track) {
+  .atelier-story {
     --travel: 172dvh;
   }
   .astral-track {
@@ -188,14 +188,15 @@
   .astral-next:focus-visible { opacity: 1 !important; }
   /* Snap only at the bottom edge. Using the whole overlapping About panel
      as a snap target would skip the last viewport of the transition. */
-  .atelier-story > .astral-about { scroll-snap-align: none; }
-  .astral-track::after {
+  .atelier-story > :is(.astral-about, .closing-arrival) { scroll-snap-align: none; }
+  .astral-track::after, .closing-arrival::after {
     content: '';
     position: absolute;
     inset: auto 0 0;
     height: 1px;
     scroll-snap-align: end;
     scroll-snap-stop: always;
+    pointer-events: none;
   }
   .astral-about {
     --pin: calc(-1 * var(--travel) * var(--remaining, 0));

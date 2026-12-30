@@ -8,7 +8,7 @@ vi.mock('./AtelierStardust', () => ({
   AtelierStardust: () => <canvas data-testid="fallback-dust" />,
 }))
 
-function mount({ reduced = false, webgl = true, closing = false } = {}) {
+function mount({ reduced = false, webgl = true, closing = false, reveal = false } = {}) {
   vi.useFakeTimers({ toFake: ['requestAnimationFrame', 'cancelAnimationFrame'] })
   vi.stubGlobal('matchMedia', () => ({ matches: false }))
   vi.stubGlobal('WebGL2RenderingContext', class {})
@@ -45,7 +45,8 @@ function mount({ reduced = false, webgl = true, closing = false } = {}) {
   })
   const progress = motionValue(0)
   const view = render(closing
-    ? <PortraitParticles closing artwork={{ current: document.createElement('img') }} reduced={reduced} />
+    ? <PortraitParticles closing artwork={{ current: document.createElement('img') }}
+        progress={reveal ? progress : undefined} reduced={reduced} />
     : <PortraitParticles artwork={{ current: document.createElement('div') }} progress={progress} reduced={reduced} />)
   return { ...view, visible, draw, dispose, trail, progress }
 }
@@ -71,6 +72,37 @@ describe('PortraitParticles', () => {
     expect(trail[2]).toBeGreaterThan(0)
     expect(move(200, 250)).toEqual([.25, .25])
     expect(move(400, 50)).toEqual([.25, .25])
+  })
+
+  it('draws during the closing reveal, responds when fully open and stops behind Contact', () => {
+    const { visible, progress, draw, trail } = mount({ closing: true, reveal: true })
+    visible(true)
+    vi.advanceTimersByTime(100)
+    expect(draw).not.toHaveBeenCalled()
+
+    progress.set(.58)
+    vi.advanceTimersToNextFrame()
+    expect(draw).toHaveBeenCalledTimes(1)
+    progress.set(1)
+    fireEvent.pointerMove(window, { isPrimary: true, clientX: 200, clientY: 400 })
+    vi.advanceTimersToNextFrame()
+    expect(draw).toHaveBeenCalledTimes(2)
+    expect([trail[0], trail[1]]).toEqual([.25, .5])
+    expect(trail[2]).toBeGreaterThan(0)
+
+    progress.set(0)
+    vi.advanceTimersByTime(100)
+    expect(draw).toHaveBeenCalledTimes(2)
+  })
+
+  it('draws a single closing frame at zero progress with reduced motion', () => {
+    const { visible, draw, progress } = mount({ closing: true, reveal: true, reduced: true })
+    visible(true)
+    vi.advanceTimersByTime(100)
+    expect(draw).toHaveBeenCalledTimes(1)
+    progress.set(1)
+    vi.advanceTimersByTime(100)
+    expect(draw).toHaveBeenCalledTimes(1)
   })
 
   it('draws one static frame for reduced motion', () => {

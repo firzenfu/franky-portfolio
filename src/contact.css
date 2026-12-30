@@ -6,7 +6,6 @@
   align-items: center;
   min-height: 100dvh;
   padding: max(90px, 18.5svh) 0 max(76px, 7.5svh);
-  scroll-snap-align: start;
   color: #fcfaf7;
   background: #040c19;
 }
@@ -179,6 +178,24 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  /* Keep the natural height of the form, including a resized message field.
+     Pin it only once its bottom has reached the viewport. */
+  .contact-travel {
+    height: var(--travel);
+    pointer-events: none;
+  }
+  .contact-track .atelier-contact {
+    translate: 0 calc(var(--travel) * var(--exit));
+    overflow: clip;
+  }
+  .contact-track .contact-window {
+    transform-origin: 60% 100%;
+    scale: calc(1 + .14 * var(--exit));
+  }
+  .contact-track .contact-letter {
+    translate: 0 calc(-11dvh * var(--exit));
+    opacity: clamp(0, 1.7 - 3.5 * var(--exit), 1);
+  }
   .contact-illustration::before,
   .contact-illustration::after {
     animation: atelier-glow 4s ease-in-out infinite alternate;
@@ -188,6 +205,13 @@
   }
   .contact-line label {
     transition: top 160ms, transform 160ms, color 160ms;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) and ((max-aspect-ratio: 6/5) or (max-width: 660px)) {
+  .contact-track .contact-window {
+    transform-origin: 70% 35%;
+    scale: calc(1 + .7 * var(--exit));
   }
 }
 

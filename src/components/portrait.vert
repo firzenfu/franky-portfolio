@@ -5,7 +5,7 @@ precision highp int;
 uniform vec4 view;   // CSS width and height, display scale, portrait flag
 uniform vec4 art;    // displayed image rectangle, in canvas coordinates
 uniform vec4 motion; // seconds, scroll progress and camera offset
-uniform vec4 cut;    // midpoint and slope of the diagonal reveal
+uniform vec4 cut;    // diagonal midpoint, slope, progress and visible side
 uniform vec3 trail[6];
 uniform bool closing;
 out vec4 light;
@@ -134,11 +134,11 @@ void main() {
   }
   p += bend / aspect * (.048 + .17 * depth);
 
-  // Draw scattered grains into a narrow, irregular wave just above the cut.
-  float sweep = smoothstep(.14, .38, motion.y) * (1. - smoothstep(.79, .93, motion.y));
+  // Gather grains on the visible side of the opening or closing cut.
+  float sweep = smoothstep(.14, .38, cut.z) * (1. - smoothstep(.79, .93, cut.z));
   float fringe = sweep * (1. - smoothstep(.06, .19, f.x));
   float edge = cut.x + cut.y * (1. - 2. * p.x);
-  p.y = mix(p.y, edge - .002 - .055 * s.x * s.x + .009 * wave, fringe);
+  p.y = mix(p.y, edge + cut.w * (.002 + .055 * s.x * s.x) + .009 * wave, fringe);
   energy += fringe * .52;
 
   float mask = portraitMask(p);

@@ -3,7 +3,7 @@ import { motion, useScroll, useTransform } from 'framer-motion'
 import { useMediaQuery } from '../hooks/useMediaQuery'
 import { AboutStatement } from './AboutStatement'
 import { PortraitParticles } from './PortraitParticles'
-import { cutHeight, cutTilt } from '../lib/introCut'
+import { cutPath } from '../lib/introCut'
 
 export function AstralOpening() {
   const ref = useRef<HTMLElement>(null)
@@ -13,10 +13,7 @@ export function AstralOpening() {
   const scale = useTransform(scrollYProgress, [0, 1], [1, 1.08])
   const y = useTransform(scrollYProgress, [0, .56, 1], ['0dvh', '-17dvh', '-38dvh'])
   const remaining = useTransform(scrollYProgress, p => 1 - p)
-  const clipPath = useTransform(scrollYProgress, p => {
-    const edge = cutHeight(p)
-    return `polygon(0 0, 100% 0, 100% ${(edge - cutTilt) * 100}%, 0 ${(edge + cutTilt) * 100}%)`
-  })
+  const clipPath = useTransform(scrollYProgress, p => cutPath(p, 'above'))
   const cue = useTransform(scrollYProgress, p => Math.max(0, 1 - p * 10))
   const pointerEvents = useTransform(cue, opacity => opacity ? 'auto' : 'none')
 

@@ -1,8 +1,31 @@
-import { useState, type FormEvent } from 'react'
+import { useState, type FormEvent, type RefObject } from 'react'
+import { motion, useTransform, type MotionStyle, type MotionValue } from 'framer-motion'
 import { buildMailtoUrl, navigateToMailto } from '../lib/mailto'
 import '../contact.css'
 
-export function ContactScene() {
+type Exit = { travel: RefObject<HTMLDivElement | null>; progress?: MotionValue<number> }
+
+export function ContactScene({ exit }: { exit?: Exit }) {
+  const pointerEvents = useTransform(() => (exit?.progress?.get() ?? 0) > .45 ? 'none' : 'auto')
+  return (
+    <motion.section id="contact" aria-labelledby="contact-title" className={exit && 'contact-track'}
+      style={exit?.progress && { '--exit': exit.progress, pointerEvents } as MotionStyle}
+      onFocus={event => {
+        // Tab or Shift+Tab can reach a control after the card has covered it.
+        if (exit?.progress && exit.progress.get() > .2 && exit.travel.current && event.target.matches(':focus-visible')) {
+          // The controls themselves are moving. Align the stationary end of
+          // the form instead so the browser doesn't follow the old transform.
+          const bottom = exit.travel.current.getBoundingClientRect().top
+          window.scrollBy({ top: bottom - window.innerHeight, behavior: 'instant' })
+        }
+      }}>
+      <ContactPanel />
+      {exit && <div className="contact-travel" ref={exit.travel} aria-hidden="true" />}
+    </motion.section>
+  )
+}
+
+function ContactPanel() {
   const [showMailHint, setShowMailHint] = useState(false)
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -19,7 +42,7 @@ export function ContactScene() {
   }
 
   return (
-    <section id="contact" className="atelier-contact" aria-labelledby="contact-title">
+    <div className="atelier-contact">
       <div className="contact-window" aria-hidden="true">
         <div className="contact-illustration">
           <img src="/images/atelier-contact.webp" width="1672" height="941" alt="" loading="lazy" />
@@ -54,6 +77,6 @@ export function ContactScene() {
           </a>
         </footer>
       </div>
-    </section>
+    </div>
   )
 }

@@ -3,7 +3,7 @@ import { AboutStatement } from './components/AboutStatement'
 import { AiSupportCaseStudy } from './components/AiSupportCaseStudy'
 import { AtelierNav } from './components/AtelierNav'
 import { BackgroundMusic } from './components/BackgroundMusic'
-import { ClosingCard } from './components/ClosingCard'
+import { ClosingSequence } from './components/ClosingCard'
 import { CommandPalette } from './components/CommandPalette'
 import { ContactScene } from './components/ContactScene'
 import { HeroScene } from './components/HeroScene'
@@ -37,8 +37,7 @@ function App() {
           {immersive ? <AstralOpening /> : <HeroScene />}
           <SelectedWorks />
           {!immersive && <AboutStatement />}
-          <ContactScene />
-          {immersive && <ClosingCard />}
+          {immersive ? <ClosingSequence /> : <ContactScene />}
         </main>
       )}
       <CommandPalette />

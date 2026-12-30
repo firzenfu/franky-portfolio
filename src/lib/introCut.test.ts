@@ -1,7 +1,17 @@
 import { describe, expect, it } from 'vitest'
-import { cutEnd, cutHeight, cutTilt } from './introCut'
+import { cutEnd, cutHeight, cutPath, cutTilt } from './introCut'
 
-describe('portrait to About reveal', () => {
+describe('diagonal scene transitions', () => {
+  it('reveals the closing artwork below the same moving edge that hides the opening portrait', () => {
+    for (const p of [0, .32, .58, .75, 1]) {
+      const above = cutPath(p, 'above')
+      const below = cutPath(p, 'below')
+      expect(above).toMatch(/^polygon\(0 0, 100% 0, /)
+      expect(below).toMatch(/^polygon\(0 100%, 100% 100%, /)
+      expect(below.split(', ').slice(2)).toEqual(above.split(', ').slice(2))
+    }
+  })
+
   it('starts with the whole portrait visible and clears both corners before painting stops', () => {
     expect(cutHeight(0) - cutTilt).toBeGreaterThan(1)
     expect(cutHeight(cutEnd) + cutTilt).toBeLessThan(0)

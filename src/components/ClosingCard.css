@@ -44,7 +44,8 @@
   position: absolute;
   inset: 0;
   content: '';
-  background: linear-gradient(#040c19b3, transparent 24%, transparent 42%, #040c19a6 69%, #040c19ed);
+  background: linear-gradient(#040c19b3, transparent 24%, transparent calc(42% + var(--shade-offset, 0px)),
+    #040c19a6 calc(69% + var(--shade-offset, 0px)), #040c19ed);
 }
 
 /* Keep the gold and cyan highlights above the photo gradient, then soften
@@ -187,20 +188,42 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  /* Keep #card at its real anchor. Only the art and signature move into
+     the last screen of the Contact track, below the same cut as the intro. */
+  .closing-arrival {
+    position: relative;
+    margin-top: -100dvh;
+    pointer-events: none;
+  }
+  .closing-card {
+    --rise: 58dvh;
+    --signoff-rise: 48dvh;
+    --shade-offset: min(28%, calc(var(--rise) * var(--remaining) * .66));
+    overflow: clip;
+    pointer-events: auto;
+    translate: 0 calc(-1 * var(--travel) * var(--remaining));
+  }
+  .closing-card__sky img {
+    translate: -53% calc(var(--rise) * var(--remaining));
+    scale: calc(1 + .08 * var(--remaining));
+  }
+  .closing-card__signoff {
+    translate: 0 calc(var(--signoff-rise) * var(--remaining));
+  }
+  .closing-card__signoff svg {
+    transform: perspective(600px) rotateY(calc(270deg * var(--remaining)));
+  }
+  .closing-card__baseline {
+    translate: 0 calc(67dvh * var(--remaining));
+  }
   .closing-card__baseline a { transition: color .25s, text-shadow .25s; }
   .closing-card__baseline a span { transition: transform .3s ease-out; }
   .closing-card__baseline a:is(:hover, :focus-visible) span { transform: translateY(-3px); }
-
-  @supports (animation-timeline: view()) {
-    .closing-card__signoff {
-      animation: closing-reveal linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 100%;
-    }
-  }
 }
 
-@keyframes closing-reveal {
-  from { opacity: 0; transform: translateY(12px); }
-  to { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: no-preference) and (max-aspect-ratio: 1/1) {
+  .closing-card {
+    --rise: 82dvh;
+    --signoff-rise: 42dvh;
+  }
 }

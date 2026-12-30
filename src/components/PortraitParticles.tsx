@@ -71,19 +71,25 @@ export function PortraitParticles({ artwork, progress, reduced, closing = false 
     let x = .5, y = .5, cameraX = .5, cameraY = .5, strength = 0
     let frame = 0, previous = 0, time = 0, visible = false
 
+    // The cut always travels up. The portrait recedes at the opening and
+    // approaches at the end, returning to the same interactive resting state.
+    const rest = closing ? 1 : 0
+    const readProgress = () => reduced ? rest : progress?.get() ?? rest
+    const displacement = (value: number) => closing ? 1 - value : value
+
     const paint = (now: number) => {
       frame = 0
       const dt = previous ? Math.min((now - previous) / 1000, .06) : 0
       previous = now
       time += dt
-      const scroll = reduced ? 0 : progress?.get() ?? 0
+      const scroll = readProgress()
       if (scroll !== lastScroll) {
         // Both face masks follow their own image's responsive crop.
         const picture = art.getBoundingClientRect()
         const rect = canvas.getBoundingClientRect()
         gl.uniform4f(bounds, (picture.left - rect.left) / rect.width, (picture.top - rect.top) / rect.height,
           picture.width / rect.width, picture.height / rect.height)
-        gl.uniform4f(cut, cutHeight(scroll), cutTilt, 0, 0)
+        gl.uniform4f(cut, cutHeight(scroll), cutTilt, scroll, closing ? 1 : -1)
         lastScroll = scroll
       }
       const follow = 1 - Math.exp(-dt * 15)
@@ -95,14 +101,15 @@ export function PortraitParticles({ artwork, progress, reduced, closing = false 
       const ease = 1 - Math.exp(-dt * 3.2)
       cameraX += (x - cameraX) * ease
       cameraY += (y - cameraY) * ease
-      gl.uniform4f(motion, time, scroll, .5 - cameraX, .5 - cameraY)
+      gl.uniform4f(motion, time, displacement(scroll), .5 - cameraX, .5 - cameraY)
       gl.uniform3fv(trail, wake)
       gl.clear(gl.COLOR_BUFFER_BIT)
       gl.drawArrays(gl.POINTS, 0, count)
       if (!reduced) frame = requestAnimationFrame(paint)
     }
 
-    let covered = !reduced && (progress?.get() ?? 0) >= cutEnd
+    const isCovered = (p: number) => closing ? cutHeight(p) - cutTilt >= 1 : p >= cutEnd
+    let covered = isCovered(readProgress())
     const sync = () => {
       if (frame) cancelAnimationFrame(frame)
       frame = previous = 0
@@ -110,8 +117,9 @@ export function PortraitParticles({ artwork, progress, reduced, closing = false 
     }
     // The pinned layer can be in the viewport even when its entire face is clipped.
     const unsubscribe = reduced ? undefined : progress?.on('change', value => {
-      if (covered === (value >= cutEnd)) return
-      covered = value >= cutEnd
+      const next = isCovered(value)
+      if (covered === next) return
+      covered = next
       sync()
     })
     const resize = () => {
@@ -133,7 +141,7 @@ export function PortraitParticles({ artwork, progress, reduced, closing = false 
       sync()
     }
     const move = (event: PointerEvent) => {
-      if (!count || !visible || !event.isPrimary || (progress?.get() ?? 0) > .2) return
+      if (!count || !visible || !event.isPrimary || displacement(readProgress()) > .2) return
       const rect = canvas.getBoundingClientRect()
       const nextX = (event.clientX - rect.left) / rect.width
       const nextY = (event.clientY - rect.top) / rect.height
