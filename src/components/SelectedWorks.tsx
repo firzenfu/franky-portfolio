@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type TouchEvent } from 'react'
 import { motion, useInView, useMotionValueEvent, useScroll, useTransform, type MotionValue } from 'framer-motion'
-import { workItems } from '../data/works'
+import { artSource, scenes } from './orbit/projects'
+import { OrbitGallery } from './orbit/OrbitGallery'
 import { projects } from '../data/portfolio'
 import { monicaEverettProject } from '../data/motionProjects'
 import { AtelierDialog } from './AtelierDialog'
@@ -10,16 +11,7 @@ import { CardShimmer } from './CardShimmer'
 import { useMediaQuery } from '../hooks/useMediaQuery'
 import '../gallery.css'
 
-const scenes = [
-  { id: 'star-card', art: 'lunar', title: 'Lunar Veil', subtitle: 'Interactive holographic card', color: '#8adfff' },
-  { id: 'ai-support-assistant', art: 'ai', subtitle: 'Intelligent IT help desk', color: '#91ffea' },
-  { id: 'bikes-r-us', art: 'bikes', color: '#ffba78' },
-  { id: 'job-board', art: 'job', color: '#ebadff' },
-  { id: 'monica-everett', art: 'monica', color: '#ffcf92' },
-].map(scene => ({ ...workItems.find(work => work.id === scene.id)!, ...scene }))
-
 const colors = scenes.map(scene => scene.color)
-const artSource = (art: string) => '/images/atelier-' + art + '.webp'
 const starLocations = [[72.25, 16.55], [82, 24.05], [75.8, 34.5], [83, 42.3]]
 const hashIndex = () => scenes.findIndex(scene => location.hash === '#work-' + scene.id)
 const count = (n: number) => String(n).padStart(2, '0')
@@ -93,7 +85,7 @@ function LakeScene({ position, order, visited }: {
   )
 }
 
-export function SelectedWorks() {
+export function SelectedWorks({ immersive = false }: { immersive?: boolean }) {
   const ref = useRef<HTMLElement>(null)
   const touch = useRef<{x: number; y: number} | null>(null)
   const [index, setIndex] = useState(() => Math.max(0, hashIndex()))
@@ -128,8 +120,8 @@ export function SelectedWorks() {
     const id = 'work-' + scenes[slide].id
     const target = document.getElementById(id)
     history.replaceState(history.state, '', '#' + id)
-    if (reduced || !target?.scrollIntoView) setIndex(slide)
-    target?.scrollIntoView?.({ block: 'start', behavior: reduced ? 'instant' : 'smooth' })
+    if (immersive || reduced || !target?.scrollIntoView) setIndex(slide)
+    target?.scrollIntoView?.({ block: 'start', behavior: immersive || reduced ? 'instant' : 'smooth' })
   }
 
   useEffect(() => {
@@ -143,7 +135,8 @@ export function SelectedWorks() {
     function syncPosition() {
       const rect = ref.current?.getBoundingClientRect()
       if (!rect || rect.top > 1 || rect.bottom < window.innerHeight - 1) return
-      const slide = Math.round(position.get())
+      // Instant jumps can fire scrollend before Motion paints the new frame.
+      const slide = Math.min(scenes.length - 1, Math.max(0, Math.round(-rect.top * scenes.length / rect.height)))
       const hash = '#work-' + scenes[slide].id
       if (location.hash !== hash && !(slide === 0 && location.hash === '#work')) {
         history.replaceState(history.state, '', hash)
@@ -170,7 +163,7 @@ export function SelectedWorks() {
     }
     window.addEventListener('keydown', keyDown)
     return () => window.removeEventListener('keydown', keyDown)
-  }, [inView, index, details, reduced])
+  }, [inView, index, details, reduced, immersive])
 
   function onTouchEnd(event: TouchEvent) {
     const start = touch.current
@@ -185,7 +178,7 @@ export function SelectedWorks() {
   const artLabel = (isFilm ? 'Play ' : 'Open ') + active.title
   return (
     <section
-      className="gallery" id="work" ref={ref}
+      className={immersive ? 'gallery is-orbit' : 'gallery'} id="work" ref={ref}
       aria-label="Selected works" aria-roledescription="carousel"
       data-art={active.art}
       style={{ '--starlight': active.color, '--slides': scenes.length } as CSSProperties}
@@ -197,12 +190,18 @@ export function SelectedWorks() {
       <div
         className="gallery-stage" ref={stage}
         onTouchStart={event => {
+          if ((event.target as Element).closest?.('.project-finder')) return
           const point = event.touches[0]
           touch.current = event.touches.length === 1 ? { x: point.clientX, y: point.clientY } : null
         }}
         onTouchEnd={onTouchEnd}
         onTouchCancel={() => { touch.current = null }}
       >
+        {immersive ? (
+          <OrbitGallery index={index} position={position} choose={choose} reduced={reduced}
+            onOpen={opensDialog ? () => setDetails(active) : undefined}
+            film={isFilm} paused={!!details} />
+        ) : <>
         <div className="gallery-sky">
           {visited && !reduced && <img src="/images/atelier-lake.webp" alt="" draggable={false} />}
           {scenes.map((scene, i) => (visited || active === scene) && (
@@ -259,6 +258,7 @@ export function SelectedWorks() {
             </button>
           ))}
         </motion.nav>
+        </>}
       </div>
       {details && <ProjectDetails scene={details} onClose={() => setDetails(null)} />}
     </section>

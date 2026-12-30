@@ -175,6 +175,22 @@ describe('portfolio shell', () => {
     expect(gallery.getByRole('link', { name: 'View project' })).toHaveAttribute('href', '/projects/ai-support-assistant')
   })
 
+  it('keeps the visible card and URL in sync after choosing a filter result or searching by alias', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+    const gallery = within(screen.getByRole('region', { name: 'Selected works' }))
+    await user.click(gallery.getByRole('button', { name: 'Data' }))
+    expect(gallery.getByRole('heading')).toHaveTextContent('Bikes R Us')
+    await user.click(gallery.getByRole('button', { name: 'Show Job Board' }))
+    expect(gallery.getByRole('heading')).toHaveTextContent('Job Board')
+    expect(window.location.hash).toBe('#work-job-board')
+    expect(gallery.queryByRole('group', { name: 'Matching projects' })).not.toBeInTheDocument()
+    await user.type(gallery.getByRole('searchbox'), '月镰{Enter}')
+    expect(gallery.getByRole('heading')).toHaveTextContent('Lunar Veil')
+    expect(window.location.hash).toBe('#work-star-card')
+    expect(gallery.getByRole('link', { name: 'View project' })).toHaveAttribute('href', '/star-card/')
+  })
+
   it('restores the linked project and wraps both slide arrows at the ends of the gallery', async () => {
     const user = userEvent.setup()
     window.history.replaceState({}, '', '/#work-monica-everett')
