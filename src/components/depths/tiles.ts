@@ -6,27 +6,26 @@ import type { MotionValue } from 'framer-motion'
 import vertexShader from './tiles.vert?raw'
 import fragmentShader from './tiles.frag?raw'
 
+const pulsePeriod = 2.77
+
 function hexagon() {
   const geometry = new InstancedBufferGeometry()
-  const position: number[] = [], uv: number[] = []
-  const vertex = (i: number, radius: number, z: number, edge: number, side: number) => {
-    const a = (i + .5) * Math.PI / 3
-    position.push(Math.cos(a) * radius, Math.sin(a) * radius, z)
-    uv.push(edge, side)
-  }
-  const face = (i: number) => vertex(i, .908, 0, 0, 0)
-  const bevel = (i: number) => vertex(i, .969, -.06, 1, .2)
-  const base = (i: number) => vertex(i, .969, -.32, 0, 1)
-  const strip = (i: number, a: typeof face, b: typeof face) => {
-    a(i); b(i); b(i + 1)
-    b(i + 1); a(i + 1); a(i)
-  }
+  // Share the centre and the six vertices on each rim across all 30
+  // triangles. The water displacement runs once per shared vertex.
+  const position = [0, 0, 0], uv = [0, 0], indices: number[] = []
   for (let i = 0; i < 6; i++) {
-    vertex(0, 0, 0, 0, 0)
-    face(i); face(i + 1)
-    strip(i, face, bevel)
-    strip(i, bevel, base)
+    const a = (i + .5) * Math.PI / 3
+    const x = Math.cos(a), y = Math.sin(a)
+    position.push(x * .884, y * .884, 0, x * .956, y * .956, -.075, x * .956, y * .956, -.48)
+    uv.push(0, 0, 1, .2, 0, 1)
+    const face = 1 + i * 3, next = 1 + ((i + 1) % 6) * 3
+    indices.push(0, face, next)
+    for (let j = 0; j < 2; j++) {
+      const b = face + j, c = next + j
+      indices.push(b, b + 1, c + 1, c + 1, c, b)
+    }
   }
+  geometry.setIndex(indices)
   geometry.setAttribute('position', new Float32BufferAttribute(position, 3))
   geometry.setAttribute('uv', new Float32BufferAttribute(uv, 2))
   return geometry
@@ -35,6 +34,7 @@ function hexagon() {
 export function renderTiles(canvas: HTMLCanvasElement, image: HTMLImageElement, reduced: boolean,
   entrance: MotionValue<number>, departure: MotionValue<number>, ready: () => void, fail: () => void) {
   const link = canvas.closest('a')!
+  const star = link.querySelector<SVGPathElement>('.depths-type svg path')
   const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'low-power' })
   const camera = new Camera()
   const scene = new Scene()
@@ -44,7 +44,7 @@ export function renderTiles(canvas: HTMLCanvasElement, image: HTMLImageElement, 
   const target = new Vector2()
   const uniforms = {
     artwork: { value: texture }, grid: { value: new Vector2() }, aspect: { value: 2 },
-    cursor: { value: new Vector2() }, hover: { value: 0 }, travel: { value: 0 }, clockTime: { value: 0 },
+    cursor: { value: new Vector2() }, hover: { value: 0 }, travel: { value: 0 }, cycle: { value: 0 },
     assembly: { value: 1 },
   }
   const material = new ShaderMaterial({ vertexShader, fragmentShader, uniforms, side: DoubleSide })
@@ -52,7 +52,12 @@ export function renderTiles(canvas: HTMLCanvasElement, image: HTMLImageElement, 
   mesh.frustumCulled = false
   scene.add(mesh)
   let hover = 0, frame = 0, last = 0, visible = false, shown = false, failed = false
-  const fallback = () => { failed = true; cancelAnimationFrame(frame); fail() }
+  const fallback = () => {
+    failed = true
+    cancelAnimationFrame(frame)
+    star?.style.removeProperty('fill-opacity')
+    fail()
+  }
   renderer.debug.onShaderError = fallback
   function paint(now: number) {
     frame = 0
@@ -62,12 +67,18 @@ export function renderTiles(canvas: HTMLCanvasElement, image: HTMLImageElement, 
     const inShot = visible && (reduced || entrance.get() > 0)
     if (shown && !inShot) return
     if (inShot && !reduced) frame = requestAnimationFrame(paint)
-    const moving = hover || entrance.get() < 1 || departure.get() > .001
-    if (last && now - last < (moving ? 15 : 32)) return
-    const dt = last ? Math.min((now - last) / 1000, .08) : .016
+    // The travelling edge crosses individual rows even without pointer input.
+    if (last && now - last < 15) return
+    const dt = last ? Math.min((now - last) / 1000, .2) : 0
     last = now
     const ease = 1 - Math.exp(-dt * 7)
-    uniforms.clockTime.value += dt
+    // Start mid-wave even on a still frame. The star and honeycomb
+    // share one clock so they stay in sync after the page is hidden.
+    const cycle = uniforms.cycle.value += dt / pulsePeriod
+    if (star && !reduced) {
+      const flash = .5 - .5 * Math.cos(2 * Math.PI * cycle)
+      star.style.fillOpacity = (.64 + .36 * flash ** 4).toFixed(2)
+    }
     uniforms.hover.value += ease * (hover - uniforms.hover.value)
     uniforms.cursor.value.lerp(target, ease)
     uniforms.assembly.value = reduced ? 1 : entrance.get()
@@ -86,7 +97,7 @@ export function renderTiles(canvas: HTMLCanvasElement, image: HTMLImageElement, 
   function size() {
     const w = canvas.clientWidth, h = canvas.clientHeight
     if (!w || !h) return
-    const cols = Math.max(23, Math.min(49, Math.round(w / 18))) | 1
+    const cols = Math.max(23, Math.min(43, Math.round(w / 18))) | 1
     const rows = Math.round(.89 * (cols - .5) / (.933 * .866 * w / h)) | 1
     uniforms.grid.value.set(cols, rows)
     uniforms.aspect.value = w / h
@@ -114,6 +125,7 @@ export function renderTiles(canvas: HTMLCanvasElement, image: HTMLImageElement, 
   link.addEventListener('pointermove', point)
   link.addEventListener('pointerleave', leave)
   return () => {
+    star?.style.removeProperty('fill-opacity')
     stop()
     stopAssembly()
     cancelAnimationFrame(frame)

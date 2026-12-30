@@ -66,7 +66,7 @@
 }
 .depths-tiles::after {
   content: '';
-  background: radial-gradient(ellipse 48% 27% at 50% 56%, #020716cf 20%, #040819a8 52%, transparent);
+  background: radial-gradient(ellipse 48% 27% at 50% 56%, #0207169c 20%, #04081994 52%, transparent);
 }
 .depths-tiles[data-ready="true"] img { opacity: 0; }
 .depths-tiles[data-ready="false"]::before {
