@@ -2,16 +2,6 @@ import { cleanup, fireEvent, render, screen, within } from '@testing-library/rea
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from './App'
-import { buildMailtoUrl, navigateToMailto } from './lib/mailto'
-
-vi.mock('./lib/mailto', async () => {
-  const actual = await vi.importActual<typeof import('./lib/mailto')>('./lib/mailto')
-  return {
-    ...actual,
-    buildMailtoUrl: vi.fn(actual.buildMailtoUrl),
-    navigateToMailto: vi.fn(),
-  }
-})
 
 class ObserverStub {
   observe() {}
@@ -96,7 +86,7 @@ describe('portfolio shell', () => {
     expect(screen.getByRole('link', { name: 'Explore work' })).toHaveAttribute('href', '#work')
     expect(screen.getByRole('link', { name: 'Selected works' })).toHaveAttribute('href', '/works')
     expect(screen.getByRole('link', { name: 'Skills & experience' })).toHaveAttribute('href', '#skills')
-    expect(screen.getByRole('link', { name: 'Contact' })).toHaveAttribute('href', '#contact')
+    expect(screen.getByRole('link', { name: 'My work' })).toHaveAttribute('href', '#contact')
     expect(screen.getByRole('link', { name: 'Franky Fu' })).toHaveAttribute('href', '#top')
     expect([...container.querySelectorAll('main > section')].map(section => section.id)).toEqual([
       'top', 'work', 'about', 'contact',
@@ -134,7 +124,7 @@ describe('portfolio shell', () => {
     expect(hero?.querySelector('picture img')).toHaveAttribute('fetchpriority', 'high')
     expect(hero?.querySelector('source')).toHaveAttribute('srcset', '/images/astral-atelier-portrait.webp')
     expect(hero?.querySelector('canvas')).toBeInTheDocument()
-    for (const scene of ['lunar', 'about', 'contact']) {
+    for (const scene of ['lunar', 'about']) {
       expect(container.querySelector(`img[src="/images/atelier-${scene}.webp"]`)).toHaveAttribute('loading', 'lazy')
     }
   })
@@ -326,29 +316,26 @@ describe('portfolio shell', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 
-  it('offers direct email and GitHub links alongside the contact form', () => {
-    render(<App />)
-    const contact = within(screen.getByRole('region', { name: 'Let’s talk.' }))
-    expect(contact.getByRole('form', { name: 'Contact Franky Fu' })).toBeInTheDocument()
-    expect(contact.getByRole('link', { name: 'firzenfu@gmail.com' })).toHaveAttribute('href', 'mailto:firzenfu@gmail.com')
-    expect(contact.getByRole('link', { name: 'GitHub' })).toHaveAttribute('href', 'https://github.com/firzenfu')
+  it.each(['/', '/2d'])('keeps bookmarked #contact links on %s pointed to the GitHub portal', path => {
+    window.history.replaceState({}, '', path + '#contact')
+    const { container } = render(<App />)
+    expect(container.querySelector('form')).toBeNull()
+    expect(screen.getByRole('link', { name: 'My work' })).toHaveAttribute('href', '#contact')
+    const portal = screen.getByRole('region', { name: 'My work' })
+    expect(portal).toHaveAttribute('id', 'contact')
+    expect(within(portal).getByRole('heading', { name: 'My work' })).toBeInTheDocument()
+    const link = within(portal).getByRole('link', { name: 'Explore my work on GitHub' })
+    expect(link).toHaveAttribute('href', 'https://github.com/firzenfu')
+    expect(link).toHaveAttribute('target', '_blank')
+    expect(link.getAttribute('rel')?.split(/\s+/)).toEqual(expect.arrayContaining(['noopener', 'noreferrer']))
+    expect(portal.querySelector('img[src="/images/atelier-orbits.png"]')).toHaveAttribute('loading', 'lazy')
   })
 
-  it('submits the accessible contact form through the mailto builder', async () => {
-    const user = userEvent.setup()
+  it.each(['/works', '/tools'])('opens email directly from the %s header and footer', path => {
+    window.history.replaceState({}, '', path)
     render(<App />)
-    await user.type(screen.getByLabelText('Name'), 'Ada Wong')
-    await user.type(screen.getByLabelText('Email'), 'ada@example.com')
-    await user.type(screen.getByLabelText('Message'), 'A product role in Edmonton.')
-    await user.click(screen.getByRole('button', { name: 'Send message' }))
-
-    expect(buildMailtoUrl).toHaveBeenCalledWith({
-      name: 'Ada Wong',
-      email: 'ada@example.com',
-      message: 'A product role in Edmonton.',
-    })
-    expect(navigateToMailto).toHaveBeenCalledWith(
-      'mailto:firzenfu@gmail.com?subject=Portfolio%20enquiry%20from%20Ada%20Wong&body=Name%3A%20Ada%20Wong%0AEmail%3A%20ada%40example.com%0A%0AA%20product%20role%20in%20Edmonton.',
-    )
+    for (const name of ["Let's talk", 'Start a conversation']) {
+      expect(screen.getByRole('link', { name })).toHaveAttribute('href', 'mailto:firzenfu@gmail.com')
+    }
   })
 })

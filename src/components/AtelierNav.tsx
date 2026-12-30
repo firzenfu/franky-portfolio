@@ -4,9 +4,9 @@ import { useScroll } from 'framer-motion'
 const home = { id: 'top', title: 'Home' }
 const work = { id: 'work', title: 'Work' }
 const about = { id: 'about', title: 'About' }
-const contact = { id: 'contact', title: 'Contact' }
-const illustratedChapters = [home, work, about, contact]
-const immersiveChapters = [home, about, work, contact, { id: 'card', title: 'Closing card' }]
+const portal = { id: 'contact', title: 'My work' }
+const illustratedChapters = [home, work, about, portal]
+const immersiveChapters = [home, about, work, portal, { id: 'card', title: 'Closing card' }]
 
 export function AtelierNav({ immersive }: { immersive: boolean }) {
   const chapters = immersive ? immersiveChapters : illustratedChapters
@@ -69,7 +69,7 @@ export function AtelierNav({ immersive }: { immersive: boolean }) {
           aria-label="Open the 3D portfolio">3D</a>
         {chapters.slice(1).map(({ id, title }) => (
           <a key={id} href={`#${id}`} aria-current={active === id ? 'location' : undefined}>
-            {title}{id === 'contact' && <span aria-hidden="true"> ↗</span>}
+            {title}{id === portal.id && <span aria-hidden="true"> ↓</span>}
           </a>
         ))}
       </nav>

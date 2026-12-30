@@ -85,7 +85,7 @@ export function AboutStatement({ remaining, passage }: { remaining?: MotionValue
             <p>Interactive web experiences, practical AI tools and films.</p>
             <motion.div style={reduced ? undefined : { pointerEvents: bioInput }}>
               <a href="#skills" aria-haspopup="dialog">Skills &amp; experience <span aria-hidden="true">↗</span></a>
-              <a href="#contact">Contact <span aria-hidden="true">↓</span></a>
+              <a href="#contact">My work <span aria-hidden="true">↓</span></a>
             </motion.div>
           </div>
           {!reduced && <PassageDust progress={passage.progress} />}

@@ -7,7 +7,7 @@ import { AtelierNav } from './components/AtelierNav'
 import { BackgroundMusic } from './components/BackgroundMusic'
 import { ClosingSequence } from './components/ClosingCard'
 import { CommandPalette } from './components/CommandPalette'
-import { ContactScene } from './components/ContactScene'
+import { WorkPortal } from './components/depths/WorkPortal'
 import { HeroScene } from './components/HeroScene'
 import { AstralOpening } from './components/AstralOpening'
 import { SelectedWorks } from './components/SelectedWorks'
@@ -53,7 +53,7 @@ function App() {
               <HeroScene />
               <SelectedWorks />
               <AboutStatement />
-              <ContactScene />
+              <WorkPortal />
             </>
           )}
         </main>

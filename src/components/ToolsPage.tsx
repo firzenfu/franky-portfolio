@@ -38,7 +38,7 @@ export function ToolsPage() {
       </section>
       <footer className="works-footer">
         <p>Useful ideas, made usable.</p>
-        <a href="/#contact">Start a conversation</a>
+        <a href="mailto:firzenfu@gmail.com">Start a conversation</a>
       </footer>
     </main>
   )

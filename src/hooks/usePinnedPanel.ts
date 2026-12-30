@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef } from 'react'
 
 // Sticky scenes must scroll to their last link before pinning. Only update
-// the inset on layout changes (including a resized textarea), never on scroll.
+// the inset on layout changes, never on scroll.
 export function usePinnedPanel(enabled: boolean) {
   const panel = useRef<HTMLDivElement>(null)
   useLayoutEffect(() => {

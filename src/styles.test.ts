@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest'
 const styles = readFileSync('src/styles.css', 'utf8')
 
 describe('responsive fixed-control clearance', () => {
-  it('applies the contact rail to every fractional width below 900px', () => {
+  it('applies the footer clearance to every fractional width below 900px', () => {
     const rangeStart = styles.indexOf('@media (width < 900px)')
     const desktopStyles = styles.slice(0, rangeStart)
     const bufferedRailMatch = styles.match(
@@ -24,7 +24,7 @@ describe('responsive fixed-control clearance', () => {
     const mobileControlStart = styles.indexOf('@media (max-width: 767px)', styles.indexOf('.music-control'))
     const mobileControlEnd = styles.indexOf('@media (prefers-reduced-motion: reduce)', mobileControlStart)
     const mobileControlStyles = styles.slice(mobileControlStart, mobileControlEnd)
-    const railRule = /\.contact-scene-layout,\s*\.site-footer\s*\{\s*padding-right:\s*42px;\s*\}/
+    const railRule = /\.site-footer\s*\{\s*padding-right:\s*42px;\s*\}/
 
     expect(bufferedRailStyles).toMatch(railRule)
     expect(styles).not.toContain('@media (max-width: 899px)')

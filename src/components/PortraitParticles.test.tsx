@@ -74,7 +74,7 @@ describe('PortraitParticles', () => {
     expect(move(400, 50)).toEqual([.25, .25])
   })
 
-  it('draws during the closing reveal, responds when fully open and stops behind Contact', () => {
+  it('draws during the closing reveal, responds when fully open and stops behind the GitHub portal', () => {
     const { visible, progress, draw, trail } = mount({ closing: true, reveal: true })
     visible(true)
     vi.advanceTimersByTime(100)

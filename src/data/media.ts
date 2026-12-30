@@ -1,4 +1,4 @@
-export type SceneKey = 'bikes' | 'jobs' | 'support' | 'contact'
+export type SceneKey = 'bikes' | 'jobs' | 'support'
 
 export type SceneMedia = {
   video: string
@@ -12,5 +12,4 @@ export const sceneMedia: Record<SceneKey, SceneMedia> = {
   bikes: { video: `${referenceBase}/scene2.mp4`, poster: '/images/bikes-r-us-sales.png' },
   jobs: { video: `${referenceBase}/scene2_idle_loop.mp4`, poster: '/images/job-board.png' },
   support: { video: `${referenceBase}/scene3.mp4`, poster: '/images/ai-support-assistant.png' },
-  contact: { video: `${referenceBase}/transition_1_2.mp4`, poster: '/images/franky-avatar.jpg' },
 }

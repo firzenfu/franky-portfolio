@@ -188,7 +188,7 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  /* Extend the sticky track back over Contact without moving #card or its
+  /* Extend the sticky track back over the portal without moving #card or its
      snap point. The browser pins both panels in the same scroll frame. */
   .closing-arrival {
     position: relative;

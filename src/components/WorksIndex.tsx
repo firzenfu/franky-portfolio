@@ -83,7 +83,7 @@ export function WorksIndex() {
 
       <footer className="works-footer">
         <p>More work is always in progress.</p>
-        <a href="/#contact">Start a conversation</a>
+        <a href="mailto:firzenfu@gmail.com">Start a conversation</a>
       </footer>
     </main>
   )

@@ -46,8 +46,10 @@ describe('index fallback', () => {
       'Lunar Veil', 'AI Support', 'Bikes R Us', 'Job Board', 'Skyfall',
     ])
 
-    expect(root?.querySelector('a[href="https://github.com/firzenfu"]')).not.toBeNull()
-    expect(root?.querySelector('a[href="mailto:firzenfu@gmail.com"]')).not.toBeNull()
+    const portal = root?.querySelector('#contact')
+    expect(portal?.querySelector('h2')?.textContent).toBe('My work')
+    expect(portal?.querySelector('.fallback-button')?.getAttribute('href')).toBe('https://github.com/firzenfu')
+    expect(portal?.querySelector('a[href="mailto:firzenfu@gmail.com"]')).not.toBeNull()
     expect(root?.textContent).toContain('Software developer')
 
     const noscriptText = document.querySelector('noscript')?.textContent ?? ''

@@ -23,7 +23,7 @@ function commands(): Command[] {
     { label: 'AI Support case study', description: 'Open the full product story', href: '/projects/ai-support-assistant', group: 'Projects' },
     { label: 'Skyfall film', description: 'Watch the cinematic motion edit', href: skyfallProject.video, group: 'Projects' },
     { label: 'GitHub', description: 'View repositories and current work', href: 'https://github.com/firzenfu', group: 'Connect', external: true },
-    { label: 'Contact', description: 'Start a conversation with Franky', href: homeHref('#contact'), group: 'Connect' },
+    { label: 'Email', description: 'Contact Franky by email', href: 'mailto:firzenfu@gmail.com', group: 'Connect' },
   ]
 }
 

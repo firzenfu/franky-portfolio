@@ -2,24 +2,24 @@ import { useRef } from 'react'
 import { motion, useInView, useScroll, useTransform, type MotionStyle, type MotionValue } from 'framer-motion'
 import { useMediaQuery } from '../hooks/useMediaQuery'
 import { cutPath } from '../lib/introCut'
-import { ContactScene } from './ContactScene'
+import { WorkPortal } from './depths/WorkPortal'
 import { PortraitParticles } from './PortraitParticles'
 import './ClosingCard.css'
 
 export function ClosingSequence() {
   const travel = useRef<HTMLDivElement>(null)
-  // Measure only the room after the form, not the time spent reading it.
+  // The reveal begins after the GitHub portal fills the viewport.
   const { scrollYProgress: progress } = useScroll({ target: travel, offset: ['start end', 'end end'] })
   const remaining = useTransform(progress, p => 1 - p)
   const clipPath = useTransform(progress, p => cutPath(p, 'below'))
   const reduced = useMediaQuery('(prefers-reduced-motion: reduce)')
   // A clipped image can stay lazy until the first visible strip. Warm it up
-  // from the end of the form so the first scroll already has its artwork.
+  // from the portal so the first scroll already has its artwork.
   const nearCard = useInView(travel, { margin: '500px 0px', once: true })
 
   return (
     <>
-      <ContactScene exit={{ travel, progress: reduced ? undefined : progress }} />
+      <WorkPortal exit={{ travel, progress: reduced ? undefined : progress }} />
       <section className="closing-arrival" id="card" aria-labelledby="closing-title"
         onFocus={event => {
           if (!reduced && progress.get() < .98 && event.target.matches(':focus-visible')) {

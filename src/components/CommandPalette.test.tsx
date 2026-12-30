@@ -12,6 +12,7 @@ describe('CommandPalette', () => {
 
     await user.keyboard('{Control>}k{/Control}')
     expect(screen.getByRole('dialog', { name: 'Command menu' })).toBeInTheDocument()
+    expect(screen.getByRole('option', { name: /^Email/ })).toHaveAttribute('href', 'mailto:firzenfu@gmail.com')
     expect(screen.getByRole('option', { name: /Skyfall film/ })).toHaveAttribute(
       'href', '/videos/skyfall.mp4',
     )

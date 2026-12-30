@@ -15,7 +15,7 @@ export function SiteNav() {
           <a href="/tools" aria-current={window.location.pathname.replace(/\/$/, '') === '/tools' ? 'page' : undefined}>Tools</a>
           <a href={homeHref('#skills')}>Skills</a>
         </nav>
-        <a className="nav-cta" href={homeHref('#contact')}>Let's talk</a>
+        <a className="nav-cta" href="mailto:firzenfu@gmail.com">Let's talk</a>
       </div>
     </header>
   )
