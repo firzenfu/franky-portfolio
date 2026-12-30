@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useScroll } from 'framer-motion'
+import { useMediaQuery } from '../hooks/useMediaQuery'
 
 const home = { id: 'top', title: 'Home' }
 const work = { id: 'work', title: 'Work' }
@@ -7,6 +8,43 @@ const about = { id: 'about', title: 'About' }
 const portal = { id: 'contact', title: 'My work' }
 const illustratedChapters = [home, work, about, portal]
 const immersiveChapters = [home, about, work, portal, { id: 'card', title: 'Closing card' }]
+
+function DigitLabel({ title }: { title: string }) {
+  const [label, setLabel] = useState(title)
+  useEffect(() => {
+    const tick = () => {
+      const index = Math.floor(Math.random() * title.length)
+      const digit = Math.floor(Math.random() * 10)
+      setLabel(title.slice(0, index) + digit + title.slice(index + 1))
+    }
+    tick()
+    const timer = window.setInterval(tick, 110)
+    return () => window.clearInterval(timer)
+  }, [title])
+  return <span aria-hidden="true">{label}</span>
+}
+
+function AstralLinks({ active }: { active: string }) {
+  const [hovered, setHovered] = useState('')
+  const [focused, setFocused] = useState('')
+  const reduced = useMediaQuery('(prefers-reduced-motion: reduce)')
+  const animated = reduced ? '' : hovered || focused
+
+  return (
+    <nav className="astral-links" aria-label="Main navigation">
+      {[work, about].map(({ id, title }) => (
+        <a key={id} href={`#${id}`} aria-label={title} aria-current={active === id ? 'location' : undefined}
+          onPointerEnter={event => { if (event.pointerType !== 'touch') setHovered(id) }}
+          onPointerLeave={() => setHovered('')}
+          onPointerCancel={() => setHovered('')}
+          onFocus={event => { if (event.currentTarget.matches(':focus-visible')) setFocused(id) }}
+          onBlur={() => setFocused('')}>
+          {animated === id ? <DigitLabel title={title} /> : title}
+        </a>
+      ))}
+    </nav>
+  )
+}
 
 export function AtelierNav({ immersive }: { immersive: boolean }) {
   const chapters = immersive ? immersiveChapters : illustratedChapters
@@ -50,11 +88,7 @@ export function AtelierNav({ immersive }: { immersive: boolean }) {
           </svg>
           <span>Astral Atelier</span>
         </a>
-        <nav className="astral-links" aria-label="Main navigation">
-          {[work, about].map(({ id, title }) => (
-            <a key={id} href={`#${id}`} aria-current={active === id ? 'location' : undefined}>{title}</a>
-          ))}
-        </nav>
+        <AstralLinks active={active} />
       </header>
     )
   }

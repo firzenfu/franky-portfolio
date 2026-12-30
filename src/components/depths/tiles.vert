@@ -1,8 +1,9 @@
 // Each instance is a solid hexagon. Coordinates use the panel width as
 // the unit so the same lattice works in both landscape and portrait.
 uniform vec2 grid;
-uniform float aspect, cycle, travel, hover, assembly;
-uniform vec2 cursor;
+uniform float aspect, cycle, travel, assembly;
+attribute vec2 center;
+attribute vec4 wake;
 varying vec2 photoUV;
 varying vec3 light;
 varying float exposure;
@@ -18,9 +19,6 @@ void main() {
   // Put a cell directly under the fixed star. Neighbours at the same
   // lattice distance turn together, forming six sides at each crest.
   vec2 origin = vec2(0., -.05 / aspect);
-  float rowStep = pitch * .8660254;
-  float j = row - (grid.y - 1.) * .5 - round(origin.y / rowStep);
-  vec2 center = origin + vec2((col - (grid.x - 1.) * .5 + .5 * mod(j, 2.)) * pitch, j * rowStep);
   vec2 surface = center * vec2(1., aspect);
   vec2 delta = (center - origin) / width;
   vec2 radial = delta / max(length(delta), .0001);
@@ -36,8 +34,6 @@ void main() {
   float gilding = exp(-.5 * d * d / (.052 * .052));
   float bank = slope * ridge * 1.64872;
   float pulse = smoothstep(0., .073, length(delta)) * (1. - .75 * travel);
-  vec2 touch = (center - cursor * vec2(1., 1. / aspect)) / width;
-  float pressure = hover * exp(-dot(touch, touch) * 13.);
 
   // Preserve the portrait and her star without breaking the moving ring.
   vec2 extent = aspect > 1. ? vec2(1.045,1.855) : vec2(.55,.976);
@@ -58,16 +54,26 @@ void main() {
   float fray = smoothstep(.86, 1.03, border);
   float tilt = bank * pulse * (1.2 + .14 * seed) * (1. - .84 * still)
              + .08 * (seed - .5) + fray * (.36 + .63 * seed)
-             + pressure * .26 * sin(16. * length(touch) - 8. * cycle)
              + travel * (1.4 + seed * .9) - loose * (1.1 + seed * .62);
-  float c = cos(tilt), s = sin(tilt);
+
+  // The hand rolls the tiles along its path, independently of the star.
+  // A slower copy of the stroke pulls them back past their resting angle.
+  float response = (1. - .66 * still) * (1. - loose) * (1. - smoothstep(.18, .58, travel));
+  vec2 sweep = (wake.xy - .85 * wake.zw) * response;
+  float crest = smoothstep(.045, .49, length(.78 * wake.xy + .55 * wake.zw)) * response;
+  float trough = smoothstep(.02, .31, length(wake.zw)) * response;
+  vec2 roll = radial * tilt * (1. - .64 * crest) + sweep * (2.65 + .85 * seed);
+  float angle = length(roll);
+  vec2 direction = roll / max(angle, .0001);
+  float c = cos(angle), s = sin(angle);
   vec3 local = position * radius * (1. - .11 * fray - .05 * abs(bank) * (1. - still) + .059 * still);
   local *= 1. - .48 * loose;
-  float axis = dot(local.xy, radial);
-  vec2 offset = local.xy + radial * (axis * (c - 1.) - s * local.z);
-  float lift = (.054 * ridge - .013 * abs(bank)) * (1. - .67 * still) + .022 * pressure;
+  float axis = dot(local.xy, direction);
+  vec2 offset = local.xy + direction * (axis * (c - 1.) - s * local.z);
+  float lift = (.054 * ridge - .013 * abs(bank)) * (1. - .67 * still) + .062 * crest - .035 * trough;
   float z = axis * s + local.z * c + width * lift;
   vec2 xy = center + offset + radial * radius * (fray * seed + travel * (seed * 6. + 4.));
+  xy += width * .053 * sweep;
   xy += loose * width * (.08 + .14 * seed) * (radial * .52 + vec2(-radial.y, radial.x));
   z -= .22 * loose;
   float breath = cycle * 3.141593;
@@ -75,7 +81,7 @@ void main() {
   xy *= vec2(.958 - .043 * cos(breath - .69), .954 - .055 * cos(breath + .44));
   xy.y += width * (.019 * sin(7. * center.x + breath * 2.) + .025 * center.x * sin(breath));
   xy += origin;
-  photoUV = photoCenter + local.xy * extent + radial * s * .009;
+  photoUV = photoCenter + local.xy * extent + direction * s * .009 + sweep * .04;
   photoUV += vec2(.006 * sin(breath), .013 * cos(breath + 4. * center.x));
 
   // Gold rides on the bevels. The two slopes turn edge-on into shadow,
@@ -88,8 +94,14 @@ void main() {
   float polish = gilding * (.72 + .28 * glint) * (1. - .45 * still);
   light = metal * (edge * (.045 + polish * (.7 + .55 * facet) + turn * (.045 + .18 * glint))
          + polish * glint * glint * .22 + uv.y * turn * (.021 + .17 * glint * glint));
+  // The broad silver reflection trails the leading edge. A darker,
+  // blue-green return makes the second side of each turn visible.
+  float sparkle = max(0., .19 + .63 * glint * glint + .24 * facet);
+  light += mix(metal, vec3(1., .965, .86), .72) * crest
+           * (sparkle * (1. - .78 * uv.y) + edge * .32);
+  light += vec3(.07, .66, .79) * edge * trough * (.15 + .48 * glint);
   light *= 1. - .8 * fray;
-  exposure = (.69 + .07 * seed + hover * .06 + .12 * pressure) * (1. - .78 * turn)
+  exposure = (.69 + .07 * seed) * (1. - .78 * turn) * (1. - .52 * trough)
            * (1. - .66 * fray) * mix(1., .13, uv.y);
   exposure = mix(exposure, .96, still * .91);
   light += vec3(.32, .83, 1.) * loose * (1. - loose) * (.4 + edge);

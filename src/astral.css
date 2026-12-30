@@ -32,24 +32,65 @@
 }
 
 .astral-links {
+  position: relative;
   display: flex;
   align-items: center;
-  overflow: hidden;
   border-radius: 40px;
-  background: #081113cc;
-  border: 1px solid #aceee680;
-  box-shadow: 0 12px 35px -16px #a8ffffab;
+  color: #e7e8f3;
+  border: 1px solid transparent;
+  background:
+    linear-gradient(#0a0d13ee, #0a0d13ee) padding-box,
+    linear-gradient(110deg, #bd9cff85, #83d4fa82, #84f2c77d, #c9e59573) 0 50% / 230% 100% border-box;
+  box-shadow: 0 0 24px #90cfff16;
+}
+
+.astral-links::before, .astral-links::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  z-index: -1;
+}
+.astral-links::before {
+  inset: 100% 6% auto;
+  height: 1.5em;
+  background: radial-gradient(ellipse 50% 85% at 50% 0%, #bebaff8c, #968ef82e 47%, transparent);
+}
+.astral-links::after {
+  --spark: linear-gradient(transparent, #bfefff44, transparent);
+  inset: -1.2em 0;
+  background:
+    var(--spark) 12% 8% / 1px 7px, var(--spark) 24% 16% / 1px 12px,
+    var(--spark) 42% 4% / 1px 6px, var(--spark) 71% 12% / 1px 9px,
+    var(--spark) 82% 14% / 1px 14px, var(--spark) 19% 86% / 1px 11px,
+    var(--spark) 39% 93% / 1px 7px, var(--spark) 47% 98% / 1px 13px,
+    var(--spark) 55% 88% / 1px 8px, var(--spark) 63% 92% / 1px 15px,
+    var(--spark) 79% 96% / 1px 7px;
+  background-repeat: no-repeat;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .astral-links { animation: astral-rim 6s ease-in-out infinite alternate; }
+  .astral-links::before { animation: astral-aura 6s ease-in-out infinite alternate; }
+  .astral-links::after { animation: astral-sparks 2.4s ease-in-out infinite; }
+}
+@keyframes astral-rim { to { background-position: 0 0, 100% 50%; } }
+@keyframes astral-aura { to { filter: hue-rotate(-65deg); translate: 4% 0; } }
+@keyframes astral-sparks {
+  0% { opacity: 0; translate: 0 .35em; }
+  50% { opacity: .85; }
+  100% { opacity: 0; translate: 0 -.35em; }
 }
 
 .astral-links a {
   width: clamp(82px, 6.7vw, 150px);
   height: 3.1em;
+  border-radius: inherit;
+  outline-offset: -4px;
 }
 
-.astral-links a:is([aria-current], :hover, :focus-visible) {
-  background: #95efff1c;
-  color: #bbffff;
-}
+.astral-links a:is([aria-current], :focus-visible) { color: #bbffff; }
+.astral-header .astral-links a:hover { color: #c7cad6; }
+.astral-links a span { pointer-events: none; }
 
 .astral-opening, .astral-about {
   position: relative;
