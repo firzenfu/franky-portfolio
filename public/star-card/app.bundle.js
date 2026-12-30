@@ -28254,7 +28254,7 @@ uniform sampler2D tSubject, tBackground, tText, tLine;
 void main() {
   vec2 uv = vUv;
   vec2 su = (parallax(uv,uDepth)-.5)*uScale/uFit+.5;
-  vec2 bu = parallax(uv,uBgDepth);
+  vec2 bu = parallax(uv,uBgDepth); bu=1.-abs(1.-abs(bu));
   vec4 subject = texture2D(tSubject,clamp(su,0.,1.));
   subject.a *= inside(su)*(1.-uRelief);
   vec3 bg = texture2D(tBackground,clamp(bu,0.,1.)).rgb;
@@ -28270,9 +28270,11 @@ void main() {
   col += foil * amount * band * goldBoost * (.065 + .11*(1.-luminance));
   float edge = 1.-smoothstep(.015,.06,min(min(uv.x,1.-uv.x),min(uv.y,1.-uv.y)));
   col = mix(col,foil*.75+.21,edge*amount*(uFinish > 2.5 ? .42 : .3));
-  vec2 cell = floor(uv*vec2(480.,720.));
+  vec2 cell = floor(uv*vec2(760.,430.));
   float flake = step(.994,hash(cell))*pow(.5+.5*sin(hash(cell+8.)*30.+uView.x*20.+uTime*.6),10.);
-  col += foil*flake*amount*.13;
+  col += foil*flake*amount*.42;
+  float glint=pow(.5+.5*sin((uv.x*1.6+uv.y*.43+uView.x*1.7-uView.y)*6.283),35.);
+  col+=amount*subject.a*glint*smoothstep(.44,.92,luminance)*foil*.24;
   float line = (1.-smoothstep(.06,.25,texture2D(tLine,clamp(su,0.,1.)).r))*uHasLine;
   col += line*inside(su)*subject.a*band*amount*.055;
   vec4 text = texture2D(tText,uv);
@@ -28293,7 +28295,7 @@ uniform sampler2D tBack;
 void main() {
   vec2 uv=vec2(1.-vUv.x,vUv.y);
   vec4 art=texture2D(tBack,uv);
-  vec3 col=vec3(.956,.961,.946);
+  vec3 col=vec3(.055,.096,.19);
   col*=1.-strength()*.12*(1.-film(vUv));
   col+=film(vUv)*sweep(vUv)*strength()*.055;
   col=mix(col,art.rgb,art.a);
@@ -28340,31 +28342,18 @@ function canvasTexture(canvas) {
   texture.colorSpace = NoColorSpace;
   return texture;
 }
-function backTexture() {
-  const c = document.createElement("canvas");
-  c.width = 1024;
-  c.height = 1536;
-  const ctx = c.getContext("2d");
-  ctx.strokeStyle = "#aeb5aa";
-  ctx.lineWidth = 1.5;
-  ctx.strokeRect(56, 56, 912, 1424);
-  ctx.strokeRect(72, 72, 880, 1392);
-  ctx.textAlign = "center";
-  ctx.fillStyle = "#50594e";
-  ctx.font = "500 420px Atelier, Georgia, serif";
-  ctx.fillText((config.title || "A").slice(0, 1), 512, 846);
-  ctx.font = "24px Arial";
-  ctx.fillStyle = "#737b70";
-  ctx.fillText(config.collection || "WHITE ATELIER", 512, 245);
-  ctx.font = '34px "Songti SC", serif';
-  ctx.fillText(config.subtitle || config.title, 512, 1020);
-  ctx.font = "18px Arial";
-  ctx.fillText(config.edition || "ART STUDY", 512, 1337);
-  ctx.beginPath();
-  ctx.moveTo(460, 1113);
-  ctx.lineTo(564, 1113);
-  ctx.stroke();
-  return canvasTexture(c);
+function backTexture(){
+ const c=document.createElement('canvas');c.width=1665;c.height=944;
+ const g=c.getContext('2d');g.translate(832,472);g.strokeStyle='#a4c4ed';g.fillStyle='#c0daff';
+ g.lineWidth=2;g.strokeRect(-800,-440,1600,880);g.lineWidth=1;g.strokeRect(-790,-430,1580,860);
+ for(let i=0;i<500;i++){g.globalAlpha=.28+.63*Math.sin(i*3.14)**2;g.beginPath();g.arc(Math.sin(i*7.32)*776,Math.cos(i*3.45)*424,i%7*.28,0,Math.PI*2);g.fill()}
+ g.globalAlpha=1;
+ for(let j=0;j<4;j++){g.beginPath();g.ellipse(0,-48,410,116,(j-1.5)*.24,0,Math.PI*2);g.stroke()}
+ g.beginPath();g.arc(0,-48,205,0,Math.PI*2);g.stroke();
+ g.beginPath();g.arc(0,-48,154,0,Math.PI*2);g.fill();
+ g.globalCompositeOperation='destination-out';g.beginPath();g.arc(56,-88,147,0,Math.PI*2);g.fill();g.globalCompositeOperation='source-over';
+ g.textAlign='center';g.font='42px Georgia';g.fillText('L U N A R    V E I L',0,285);g.font='22px Georgia';g.fillText('✦    II    ✦',0,340);
+ return canvasTexture(c)
 }
 function addShadow() {
   const c = document.createElement("canvas");
@@ -28377,7 +28366,7 @@ function addShadow() {
   grad.addColorStop(1, "rgba(29,35,25,0)");
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, 256, 256);
-  shadow = new Mesh(new PlaneGeometry(8.8, 11.8), new MeshBasicMaterial({
+  shadow = new Mesh(new PlaneGeometry(12, 7), new MeshBasicMaterial({
     map: canvasTexture(c),
     transparent: true,
     depthWrite: false
@@ -28398,7 +28387,7 @@ function refreshIcons() {
   const overrides = { "stroke-width": 1.5 };
   document.querySelectorAll("[data-lucide]").forEach((el) => {
     const name = el.getAttribute("data-lucide");
-    const tree = icons[name] || icons[name.split('-').map(part => part.charAt(0).toUpperCase() + part.slice(1)).join('')];
+    const tree = icons[name] || icons[name.split('-').map(w=>w[0].toUpperCase()+w.slice(1)).join('')];
     if (!tree)
       return;
     const [tag, defaults = {}, children = []] = tree;
@@ -28418,7 +28407,7 @@ async function init() {
   if (!response.ok)
     throw Error("作品配置未找到");
   config = await response.json();
-  document.title = config.title + " · 白相";
+  document.title = config.title + " · 星夜";
   for (const [id, key] of [
     ["card-title", "title"],
     ["subtitle", "subtitle"],
@@ -28501,7 +28490,7 @@ async function init() {
     web_front: material(frontFragment),
     web_back: material(backFragment),
     web_edge: material(edgeFragment),
-    web_gold: new MeshBasicMaterial({ color: "#c9a24a" })
+    web_gold: new MeshBasicMaterial({ color: "#b0caff" })
   };
   for (const [role, fragment2] of [["web_subject", subjectFragment], ["web_effects", effectsFragment], ["web_text", textFragment]]) {
     materials[role] = material(fragment2);
@@ -28618,7 +28607,7 @@ function fallback3D(error) {
   back.className = "face3d back3d";
   const backMark = document.createElement("span");
   backMark.className = "back-mark";
-  backMark.textContent = "白相";
+  backMark.textContent = "星夜";
   back.append(backMark);
   card.append(front, back);
   flipper.append(card);
@@ -28759,7 +28748,7 @@ function resize() {
     return;
   const { clientWidth: width, clientHeight: height } = stage;
   const aspect2 = width / height;
-  const halfHeight = Math.max(config.sourceMode === "relief" ? 6.25 : 5.45, 4.5 / aspect2) / zoom;
+  const halfHeight = Math.max(3.23, 5.33 / aspect2) / zoom;
   camera.left = -halfHeight * aspect2;
   camera.right = halfHeight * aspect2;
   camera.top = halfHeight;
@@ -28987,10 +28976,10 @@ function saveCard() {
       bottom: camera.bottom
     };
     renderer.setPixelRatio(1);
-    renderer.setSize(1400, 1800, false);
-    const captureHeight = config.sourceMode === "relief" ? 6.4 : 5.4;
-    camera.left = -captureHeight * 1400 / 1800;
-    camera.right = captureHeight * 1400 / 1800;
+    renderer.setSize(2048, 1200, false);
+    const captureHeight = 3.09;
+    camera.left = -captureHeight * 2048 / 1200;
+    camera.right = captureHeight * 2048 / 1200;
     camera.top = captureHeight;
     camera.bottom = -captureHeight;
     camera.updateProjectionMatrix();

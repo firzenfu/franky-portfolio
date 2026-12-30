@@ -11,7 +11,7 @@ import { useMediaQuery } from '../hooks/useMediaQuery'
 import '../gallery.css'
 
 const scenes = [
-  { id: 'star-card', art: 'xinglan', title: 'Xinglan', subtitle: 'Interactive holographic card', color: '#8adfff' },
+  { id: 'star-card', art: 'lunar', title: 'Lunar Veil', subtitle: 'Interactive holographic card', color: '#8adfff' },
   { id: 'ai-support-assistant', art: 'ai', subtitle: 'Intelligent IT help desk', color: '#91ffea' },
   { id: 'bikes-r-us', art: 'bikes', color: '#ffba78' },
   { id: 'job-board', art: 'job', color: '#ebadff' },
@@ -229,7 +229,7 @@ export function SelectedWorks() {
             </p>
             <div className="work-caption" key={active.id}>
               <h2>{active.title}</h2>
-              <p>{index === 0 && <><span lang="zh">星澜</span> <span aria-hidden="true"> · </span></>}{active.subtitle}</p>
+              <p>{index === 0 && <><span lang="zh">月镰</span> <span aria-hidden="true"> · </span></>}{active.subtitle}</p>
             </div>
           </div>
           <div className="work-actions">

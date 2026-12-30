@@ -1,31 +1,30 @@
 {
-  "title": "星澜",
-  "subtitle": "星海凝霜",
-  "technique": "",
-  "tagline": "",
-  "edition": "001 / 001",
-  "collection": "星空典藏",
-  "description": "冰蓝衣袂与万千星光。拖动卡片，欣赏星空深处的视差与流动珠光。",
+  "title": "月镰",
+  "subtitle": "LUNAR VEIL",
+  "collection": "星夜典藏",
+  "edition": "Nº 002",
+  "technique": "月影",
+  "description": "拖动卡片，观看银色镰刃与月影交错。",
   "parameters": {
     "subjectScale": 1.25,
     "subjectDepth": 0.28,
     "backgroundDepth": -0.2,
-    "foil": 0.65
+    "foil": 0.72
   },
   "artworkFit": [
-    1.25,
-    1.25
+    1.22,
+    1.22
   ],
   "safeArea": {
-    "scale": 0.8,
+    "scale": 0.82,
     "offset": [
-      0.1,
-      0.1
+      0.09,
+      0.09
     ]
   },
   "appearance": {
     "finish": "pearl",
-    "background": "#0d0f10"
+    "background": "#080d19"
   },
   "assets": {
     "subject": "./assets/subject.png",

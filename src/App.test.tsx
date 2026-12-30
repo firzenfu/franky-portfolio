@@ -134,7 +134,7 @@ describe('portfolio shell', () => {
     expect(hero?.querySelector('picture img')).toHaveAttribute('fetchpriority', 'high')
     expect(hero?.querySelector('source')).toHaveAttribute('srcset', '/images/astral-atelier-portrait.webp')
     expect(hero?.querySelector('canvas')).toBeInTheDocument()
-    for (const scene of ['xinglan', 'about', 'contact']) {
+    for (const scene of ['lunar', 'about', 'contact']) {
       expect(container.querySelector(`img[src="/images/atelier-${scene}.webp"]`)).toHaveAttribute('loading', 'lazy')
     }
   })
@@ -156,14 +156,14 @@ describe('portfolio shell', () => {
     render(<App />)
     const gallery = within(screen.getByRole('region', { name: 'Selected works' }))
     const stars = within(gallery.getByRole('navigation', { name: 'Other projects' }))
-    expect(gallery.getByRole('heading')).toHaveTextContent('Xinglan')
+    expect(gallery.getByRole('heading')).toHaveTextContent('Lunar Veil')
     expect(gallery.getByRole('link', { name: 'View project' })).toHaveAttribute('href', '/star-card/')
     expect(stars.getAllByRole('button')).toHaveLength(4)
     for (const [title, slug] of [
       ['Monica Everett', 'monica-everett'],
       ['Bikes R Us', 'bikes-r-us'],
       ['Job Board', 'job-board'],
-      ['Xinglan', 'star-card'],
+      ['Lunar Veil', 'star-card'],
       ['AI Support', 'ai-support-assistant'],
     ]) {
       await user.click(stars.getByRole('button', { name: title }))
@@ -242,7 +242,7 @@ describe('portfolio shell', () => {
     render(<App />)
 
     expect(screen.getByRole('heading', { name: 'Built across product, AI, and motion.' })).toBeInTheDocument()
-    for (const title of ['Reconciliation Lab', 'Bikes R Us', 'Job Board', 'AI Support', '星澜', 'Monica Everett']) {
+    for (const title of ['Reconciliation Lab', 'Bikes R Us', 'Job Board', 'AI Support', '月镰', 'Monica Everett']) {
       expect(screen.getByRole('heading', { name: title })).toBeInTheDocument()
     }
     expect(screen.getByRole('link', { name: 'View Monica Everett' })).toHaveAttribute(
@@ -254,7 +254,7 @@ describe('portfolio shell', () => {
     expect(screen.queryByRole('heading', { name: '术式边界' })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Game' })).not.toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Motion' }))
-    expect(screen.getByRole('heading', { name: '星澜' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: '月镰' })).toBeInTheDocument()
     expect(screen.queryByRole('heading', { name: 'Bikes R Us' })).not.toBeInTheDocument()
   })
 

@@ -5,14 +5,14 @@
   font-display: swap;
 }
 :root {
-  color-scheme: dark;
-  --paper: #0d0f10;
-  --ink: #f2f1eb;
-  --muted: #a8aaa4;
-  --line: rgb(242 241 235 / 16%);
-  --accent: #d7ff43;
-  --focus: #d7ff43;
-  --control: #171a1b;
+  color-scheme: light;
+  --paper: #fafafa;
+  --ink: #242625;
+  --muted: #666d65;
+  --line: #e4e6e3;
+  --accent: #a34829;
+  --focus: #42645b;
+  --control: #f0f1ee;
   font-family: "Helvetica Neue", "PingFang SC", "Microsoft YaHei", sans-serif;
   color: var(--ink);
   background: var(--paper);
@@ -60,8 +60,8 @@ input:focus-visible {
   outline-offset: 5px;
 }
 ::selection {
-  background: var(--accent);
-  color: var(--paper);
+  background: #e6ddd7;
+  color: #242625;
 }
 button,
 a {
@@ -145,19 +145,19 @@ button svg {
     color 0.18s;
 }
 .icon-button:hover:not(:disabled) {
-  background: var(--control);
+  background: #e9ebe6;
 }
 .icon-button[aria-pressed="true"] {
   color: var(--accent);
-  background: rgb(215 255 67 / 12%);
+  background: #f1eae5;
 }
 .save-button {
-  background: var(--accent);
-  color: var(--paper);
+  background: var(--ink);
+  color: #fff;
 }
 .save-button:hover:not(:disabled) {
-  background: #e3ff7c;
-  color: var(--paper);
+  background: #474a44;
+  color: white;
 }
 .gallery {
   height: calc(100svh - 278px);
@@ -382,7 +382,7 @@ button svg {
   left: calc(50% + 68px);
   width: 266px;
   padding: 20px 22px 24px;
-  background: var(--control);
+  background: #fff;
   border-radius: 8px;
   box-shadow: 0 12px 45px #20261b1a;
 }
@@ -456,7 +456,7 @@ button svg {
   display: flex;
   align-items: center;
   gap: 4px;
-  background: var(--control);
+  background: #eff0ed;
   padding: 4px;
   border-radius: 6px;
 }
@@ -468,8 +468,8 @@ button svg {
   font-size: 11px;
 }
 .face-picker button[aria-pressed="true"] {
-  background: var(--accent);
-  color: var(--paper);
+  background: white;
+  color: var(--ink);
   box-shadow: 0 2px 5px #21251c08;
 }
 .finish-control {
@@ -591,8 +591,8 @@ input[type="range"]::-moz-range-thumb {
   bottom: 26px;
   left: 50%;
   transform: translateX(-50%);
-  background: var(--control);
-  color: var(--ink);
+  background: var(--ink);
+  color: white;
   padding: 13px 23px;
   border-radius: 6px;
   font-size: 12px;
@@ -608,10 +608,10 @@ dialog {
   padding: 40px;
   box-shadow: 0 20px 90px #20261b29;
   color: var(--ink);
-  background: var(--control);
+  background: #fff;
 }
 dialog::backdrop {
-  background: rgb(0 0 0 / 72%);
+  background: #30342d33;
 }
 .modal-close {
   position: absolute;
@@ -784,7 +784,7 @@ dialog dd {
     width: calc(100% - 48px);
     margin: 28px auto 0;
     box-shadow: none;
-    background: var(--control);
+    background: #f1f2ee;
   }
 }
 @media (max-width: 365px) {
@@ -818,3 +818,12 @@ dialog dd {
     scroll-behavior: auto !important;
   }
 }
+
+:root{color-scheme:dark;--paper:#080d19;--ink:#e1ebff;--muted:#a4b4ce;--accent:#b4d7ff;--line:#23334b;--control:#172133;--focus:#92e3ff}
+.save-button{background:#cbe1ff;color:#102545}
+.icon-button:hover:not(:disabled),.icon-button[aria-pressed=true],.face-picker button[aria-pressed=true]{background:#263851;color:#e3efff}
+.face-picker,.parameter-panel,dialog,#about{background:#111c30;color:#e4edff}
+.tools{background:#111c30;border-radius:40px;padding:4px}
+.stage{inset:0 0 55px;touch-action:none}
+.flipper3d{aspect-ratio:1665/944;width:min(90vw,95vh);height:auto}
+@media(max-width:760px){.gallery{height:calc(59vw + 105px);min-height:0}.stage{inset:0 0 70px}.artwork-bar{margin-top:12px}.footer{font-size:10px}.tools{bottom:8px}}
