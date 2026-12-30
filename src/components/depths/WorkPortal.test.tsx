@@ -1,5 +1,5 @@
 import { createRef } from 'react'
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, render, screen, waitFor } from '@testing-library/react'
 import { motionValue } from 'framer-motion'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { WorkPortal } from './WorkPortal'
@@ -20,6 +20,32 @@ afterEach(() => {
 })
 
 describe('WorkPortal', () => {
+  it('enables the link between the two cuts, including on the way back', async () => {
+    const descent = motionValue(0)
+    const progress = motionValue(0)
+    const travel = createRef<HTMLDivElement>()
+    render(<WorkPortal descent={descent} exit={{ travel, progress }} />)
+    const link = screen.getByRole('link', { name: 'Explore my work on GitHub' })
+    const input = (value: string) => waitFor(() => expect(link.style.pointerEvents).toBe(value))
+    await input('none')
+    descent.set(1)
+    await input('auto')
+    progress.set(.8)
+    await input('none')
+    progress.set(0)
+    await input('auto')
+    descent.set(.32)
+    await input('none')
+  })
+
+  it('does not mask the portal behind the gallery when motion is reduced', () => {
+    vi.stubGlobal('matchMedia', () => ({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() }))
+    const { container } = render(<WorkPortal descent={motionValue(0)} />)
+    expect(container.querySelector('.depths-surface')).toBeNull()
+    expect(container.querySelector('.depths-water')).toHaveStyle({ clipPath: 'none' })
+    expect(screen.getByRole('link').style.pointerEvents).toBe('auto')
+  })
+
   it('updates the sticky inset for a resized panel without measuring on every scroll', () => {
     let resize!: () => void
     const disconnect = vi.fn()

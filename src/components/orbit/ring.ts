@@ -5,6 +5,7 @@ import {
 import type { MotionValue } from 'framer-motion'
 import { artSource, scenes } from './projects'
 import { createPrism } from './prism'
+import { submerged } from '../depths/dive'
 import glass from './glass.frag?raw'
 
 const turn = 2 * Math.PI / scenes.length
@@ -52,7 +53,7 @@ export interface Ring {
 }
 
 export function createRing(canvas: HTMLCanvasElement, position: MotionValue<number>, arrival: MotionValue<number>,
-  select: (index: number) => void, ready: () => void, fail: () => void): Ring {
+  departure: MotionValue<number>, select: (index: number) => void, ready: () => void, fail: () => void): Ring {
   const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: false, powerPreference: 'low-power' })
   renderer.autoClear = false
   renderer.debug.onShaderError = (_gl, program, vs, fs) => {
@@ -121,13 +122,18 @@ export function createRing(canvas: HTMLCanvasElement, position: MotionValue<numb
     if (disposed || !visible || paused || document.hidden || !width || !height) return
     const destination = position.get()
     const rising = 1 - arrival.get()
+    const descent = departure.get() / submerged
+    if (descent >= 1) {
+      current = destination
+      return
+    }
     if (rising > .9 && shown) return
     // Always take the shorter arc, including the seam between cards 5 and 1.
     let delta = destination - current
     delta -= Math.round(delta / scenes.length) * scenes.length
     // Let the slow rotation and dust idle at 30fps. Resume full speed on
     // input and throughout each turn or camera move.
-    const idle = Math.abs(delta) < .001 && rising < .001 && !entering && zoom < .001 &&
+    const idle = Math.abs(delta) < .001 && rising < .001 && descent < .001 && !entering && zoom < .001 &&
       pointer.distanceToSquared(target) < .0001
     if (previous && now - previous < (idle ? 32 : 15)) {
       frame = requestAnimationFrame(paint)
@@ -142,20 +148,22 @@ export function createRing(canvas: HTMLCanvasElement, position: MotionValue<numb
     const phase = (current % scenes.length + scenes.length) % scenes.length
     const lower = Math.floor(phase)
     accent.copy(colors[lower]).lerp(colors[(lower + 1) % scenes.length], phase - lower)
-    // The approach is scrubbed directly. Only project selection has inertia.
-    camera.position.y = rising * (compact ? 4.9 : 4.55)
-    camera.position.z = 15 + rising * (compact ? 1.4 : -.35) - zoom * 5
-    prism.update(time, -current * turn - rising * 2.8, accent, pointer.x, pointer.y)
+    // Back away and drop below the ring as the water rises. The phone
+    // framing already puts the front card higher, so it needs less lift.
+    const dive = descent * descent * (3 - 2 * descent)
+    camera.position.y = rising * (compact ? 4.9 : 4.55) - dive * (compact ? 2.1 : 3.08)
+    camera.position.z = 15 + rising * (compact ? 1.4 : -.35) - zoom * 5 + dive * 6
+    prism.update(time, -current * turn - rising * 2.8 - dive * 2.16, accent, pointer.x, pointer.y)
     cards.forEach((card, index) => {
-      const theta = (index - current) * turn - rising * (compact ? .08 : .15)
+      const theta = (index - current) * turn - rising * (compact ? .08 : .15) - dive * (compact ? .1 : .23)
       const cos = Math.cos(theta)
       const sin = Math.sin(theta)
       const facing = Math.pow(Math.max(0, cos), 3)
       const drift = Math.sin(time * .57 + index * 2.37)
       const left = compact ? 0 : Math.max(0, -sin)
       card.position.set(sin * radius * (1 - .12 * left), -1.21 * (1 - cos) + .054 * drift, 4.5 - (1 - cos) * (compact ? 4 : 6))
-      card.rotation.set(.034 + pointer.y * .085 - rising * .22, theta - sin * .42 - .05 + .1 * pointer.x,
-        -.023 + .011 * drift + pointer.x * .012 + .27 * rising, 'YXZ')
+      card.rotation.set(.034 + pointer.y * .085 - rising * .22 + dive * .24, theta - sin * .42 - .05 + .1 * pointer.x,
+        -.023 + .011 * drift + pointer.x * .012 + .27 * rising - dive * .16, 'YXZ')
       card.scale.set(cardWidth, cardWidth / 1.55, 1)
       const u = card.material.uniforms
       u.time.value = time + index
@@ -204,6 +212,9 @@ export function createRing(canvas: HTMLCanvasElement, position: MotionValue<numb
   const stopArrival = arrival.on('change', p => {
     if (p >= .1 && !frame) sync()
   })
+  const stopDeparture = departure.on('change', p => {
+    if (p < submerged && !frame) sync()
+  })
   resize()
   sizes.observe(canvas)
   observer.observe(canvas)
@@ -220,6 +231,7 @@ export function createRing(canvas: HTMLCanvasElement, position: MotionValue<numb
       cancelAnimationFrame(frame)
       observer.disconnect()
       stopArrival()
+      stopDeparture()
       sizes.disconnect()
       canvas.removeEventListener('pointermove', hit)
       canvas.removeEventListener('pointerleave', leave)

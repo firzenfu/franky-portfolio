@@ -7,6 +7,10 @@
 .depths-panel {
   position: relative;
   isolation: isolate;
+  overflow: clip;
+}
+.depths-water {
+  position: relative;
   display: grid;
   place-items: center;
   min-height: max(100dvh, 340px);
@@ -18,6 +22,15 @@
     radial-gradient(ellipse 90% 63% at 0 100%, #14203988, transparent),
     #070b12;
 }
+.depths-water > canvas { translate: 0 var(--water-offset); }
+.depths-surface {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.surface-glow { filter: blur(15px); }
 .depths-link {
   position: relative;
   isolation: isolate;
@@ -101,6 +114,29 @@
 .depths-link:is(:hover,:focus-visible) strong { text-decoration: underline; text-underline-offset: .28em; }
 
 @media (prefers-reduced-motion: no-preference) {
+  /* The marker spans the last pinned slide to #contact. Keep its
+     measurement separate from the two animated, overlapping panels. */
+  .dive-distance {
+    height: var(--descent);
+    margin-top: -100dvh;
+    pointer-events: none;
+  }
+  .atelier-story > .depths.is-diving {
+    display: flow-root;
+    background: transparent;
+    scroll-snap-align: none;
+    pointer-events: none;
+  }
+  /* Allow partial wheel and touch gestures across both sides of the portal. */
+  .depths.is-diving::before {
+    content: '';
+    position: absolute;
+    inset: calc(-1 * var(--descent)) 0 0;
+    scroll-snap-align: start;
+    pointer-events: none;
+  }
+  .is-diving .depths-panel { margin-top: calc(-1 * var(--descent)); }
+  .is-diving .depths-travel { margin-top: var(--descent); }
   .depths-panel {
     position: sticky;
     top: min(0px, 100dvh - var(--panel-height, 100dvh));
@@ -110,6 +146,19 @@
     translate: 0 calc(8dvh * (1 - var(--dive)) - 7dvh * var(--exit));
     scale: calc(.86 + .14 * var(--dive) + .46 * var(--exit));
     opacity: clamp(0, 1.65 - 1.9 * var(--exit), 1);
+  }
+  .is-diving .depths-link {
+    translate: 0 calc(35dvh * (1 - var(--dive)) - 7dvh * var(--exit));
+    scale: calc(.63 + .37 * var(--dive) + .46 * var(--exit));
+    opacity: clamp(0, min(4 * var(--dive), 1.65 - 1.9 * var(--exit)), 1);
+  }
+  .is-diving .depths-type :is(h2,p) {
+    opacity: clamp(0, 3.6 * var(--dive) - 1.95, 1);
+  }
+  .is-diving .depths-type h2 { translate: calc(10cqw * (var(--dive) - 1)) 0; }
+  .is-diving .depths-type p { translate: calc(10cqw * (1 - var(--dive))) 0; }
+  .is-diving .depths-type svg {
+    opacity: clamp(0, 3 * var(--dive) - .41, 1);
   }
   .depths-type {
     opacity: clamp(0, 1.65 - 3.6 * var(--exit), 1);
@@ -146,7 +195,7 @@
   .depths-tiles::after { background: radial-gradient(ellipse 50% 35% at 50% 57%, #030615bd 24%, #03061f85 58%, transparent); }
 }
 @media (max-height: 500px) and (orientation: landscape) {
-  .depths-panel { padding: 46px 0 26px; }
+  .depths-water { padding: 46px 0 26px; }
   .depths-link { width: min(91vw, 137svh); }
   .depths-type p { font-size: clamp(.63rem, 2.1cqw, .8rem); }
 }

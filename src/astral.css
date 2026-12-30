@@ -173,6 +173,7 @@
   .atelier-story {
     --travel: 172dvh;
     --passage: 144dvh;
+    --descent: 138dvh;
   }
   .astral-track {
     z-index: 1;

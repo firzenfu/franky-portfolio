@@ -17,6 +17,7 @@ const starLocations = [[72.25, 16.55], [82, 24.05], [75.8, 34.5], [83, 42.3]]
 const hashIndex = () => scenes.findIndex(scene => location.hash === '#work-' + scene.id)
 const count = (n: number) => String(n).padStart(2, '0')
 const controlsReady = .82
+const controlsLeave = .16
 
 function ProjectDetails({ scene, onClose }: { scene: typeof scenes[number]; onClose: () => void }) {
   if (scene.id === skyfallProject.id) {
@@ -87,7 +88,9 @@ function LakeScene({ position, order, visited }: {
   )
 }
 
-export function SelectedWorks({ arrival }: { arrival?: MotionValue<number> }) {
+export function SelectedWorks({ arrival, descent }: {
+  arrival: MotionValue<number>; descent: MotionValue<number>
+} | { arrival?: undefined; descent?: undefined }) {
   const immersive = !!arrival
   const ref = useRef<HTMLElement>(null)
   const touch = useRef<{x: number; y: number} | null>(null)
@@ -98,7 +101,11 @@ export function SelectedWorks({ arrival }: { arrival?: MotionValue<number> }) {
     const p = arrival?.get() ?? 1
     return p >= .92 ? 'none' : cutPath(.1 + p * .91, 'below')
   })
-  const canInteract = useTransform(() => (arrival?.get() ?? 1) >= controlsReady ? 'auto' : 'none')
+  const canInteract = useTransform(() => {
+    const entered = (arrival?.get() ?? 1) >= controlsReady
+    const leaving = (descent?.get() ?? 0) >= controlsLeave
+    return entered && !leaving ? 'auto' : 'none'
+  })
   // The last stop starts one panel before the end, including on short screens.
   const lastStop = (scenes.length - 1) / scenes.length
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', [lastStop, 0]] })
@@ -142,7 +149,13 @@ export function SelectedWorks({ arrival }: { arrival?: MotionValue<number> }) {
     }
     function syncPosition() {
       const rect = ref.current?.getBoundingClientRect()
-      if (!rect || rect.top > 1 || rect.bottom < window.innerHeight - 1) return
+      if (!rect || rect.top > 1) return
+      // The stage remains pinned past the last anchor. Hand its hash to
+      // AtelierNav only once the portal reaches the chapter threshold.
+      if (rect.bottom < window.innerHeight - 1) {
+        const portal = document.getElementById('contact')
+        if (!immersive || !portal || portal.getBoundingClientRect().top <= window.innerHeight * .4) return
+      }
       // Instant jumps can fire scrollend before Motion paints the new frame.
       const slide = Math.min(scenes.length - 1, Math.max(0, Math.round(-rect.top * scenes.length / rect.height)))
       const hash = '#work-' + scenes[slide].id
@@ -156,14 +169,14 @@ export function SelectedWorks({ arrival }: { arrival?: MotionValue<number> }) {
       window.removeEventListener('hashchange', onHashChange)
       window.removeEventListener('scrollend', syncPosition)
     }
-  }, [position])
+  }, [immersive])
 
   useEffect(() => {
     if (!inView || details) return
     setVisited(true)
     function keyDown(event: KeyboardEvent) {
       if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.defaultPrevented) return
-      if (arrival && !reduced && arrival.get() < controlsReady) return
+      if (!reduced && canInteract.get() === 'none') return
       if (document.querySelector('[aria-modal="true"], dialog[open]')) return
       if ((event.target as Element)?.closest?.('input, textarea, select, [contenteditable]')) return
       if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return
@@ -172,12 +185,13 @@ export function SelectedWorks({ arrival }: { arrival?: MotionValue<number> }) {
     }
     window.addEventListener('keydown', keyDown)
     return () => window.removeEventListener('keydown', keyDown)
-  }, [inView, index, details, reduced, arrival])
+  }, [inView, index, details, reduced, canInteract])
 
   function onTouchEnd(event: TouchEvent) {
     const start = touch.current
     touch.current = null
     if (!start || !event.changedTouches.length) return
+    if (!reduced && descent && descent.get() >= controlsLeave) return
     const dx = event.changedTouches[0].clientX - start.x
     const dy = event.changedTouches[0].clientY - start.y
     if (Math.abs(dx) > Math.max(48, Math.abs(dy) * 1.5)) choose(index + (dx < 0 ? 1 : -1))
@@ -188,9 +202,14 @@ export function SelectedWorks({ arrival }: { arrival?: MotionValue<number> }) {
   const galleryStage = (
     <motion.div
       className="gallery-stage" ref={stage}
-      style={arrival && !reduced ? { clipPath: cut, '--arrival': arrival, '--work-input': canInteract } as MotionStyle : undefined}
+      style={arrival && !reduced ? {
+        clipPath: cut, '--arrival': arrival, '--descent-progress': descent, '--work-input': canInteract,
+      } as MotionStyle : undefined}
       onFocus={event => {
-        if (arrival && !reduced && arrival.get() < controlsReady && event.target.matches(':focus-visible')) {
+        if (!arrival || reduced || !event.target.matches(':focus-visible')) return
+        if (descent.get() >= controlsLeave) {
+          ref.current?.querySelector('.gallery-anchor:last-of-type')?.scrollIntoView?.({ block: 'start', behavior: 'instant' })
+        } else if (arrival.get() < controlsReady) {
           ref.current?.scrollIntoView?.({ block: 'start', behavior: 'instant' })
         }
       }}
@@ -203,7 +222,7 @@ export function SelectedWorks({ arrival }: { arrival?: MotionValue<number> }) {
       onTouchCancel={() => { touch.current = null }}
     >
       {immersive ? (
-        <OrbitGallery index={index} position={position} arrival={arrival} choose={choose} reduced={reduced}
+        <OrbitGallery index={index} position={position} arrival={arrival} departure={descent} choose={choose} reduced={reduced}
           onOpen={opensDialog ? () => setDetails(active) : undefined}
           film={isFilm} paused={!!details} />
       ) : <>

@@ -6,7 +6,7 @@ import { WorkPortal } from './depths/WorkPortal'
 import { PortraitParticles } from './PortraitParticles'
 import './ClosingCard.css'
 
-export function ClosingSequence() {
+export function ClosingSequence({ descent }: { descent: MotionValue<number> }) {
   const travel = useRef<HTMLDivElement>(null)
   // The reveal begins after the GitHub portal fills the viewport.
   const { scrollYProgress: progress } = useScroll({ target: travel, offset: ['start end', 'end end'] })
@@ -19,7 +19,7 @@ export function ClosingSequence() {
 
   return (
     <>
-      <WorkPortal exit={{ travel, progress: reduced ? undefined : progress }} />
+      <WorkPortal descent={descent} exit={{ travel, progress: reduced ? undefined : progress }} />
       <section className="closing-arrival" id="card" aria-labelledby="closing-title"
         onFocus={event => {
           if (!reduced && progress.get() < .98 && event.target.matches(':focus-visible')) {

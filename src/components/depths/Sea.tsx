@@ -55,7 +55,9 @@ function airLens() {
   return sprite
 }
 
-export function Sea({ reduced, departure }: { reduced: boolean; departure: MotionValue<number> }) {
+export function Sea({ reduced, departure, dive }: {
+  reduced: boolean; departure: MotionValue<number>; dive: MotionValue<number>
+}) {
   const ref = useRef<HTMLCanvasElement>(null)
   useEffect(() => {
     const canvas = ref.current
@@ -70,8 +72,16 @@ export function Sea({ reduced, departure }: { reduced: boolean; departure: Motio
     }))
     let water: HTMLCanvasElement | undefined
     let lens: HTMLCanvasElement | undefined
+    function prepare() {
+      water ??= caustics()
+      lens ??= airLens()
+    }
+    // Generate the light texture between frames while the last card is
+    // still in view. Direct links also prepare it synchronously in sync().
+    const warmup = window.requestIdleCallback?.(prepare)
     let frame = 0, previous = 0, time = 0, visible = false
-    let covered = !reduced && departure.get() >= .9
+    const hidden = () => !reduced && (dive.get() <= .05 || departure.get() >= .9)
+    let covered = hidden()
     function paint(now: number) {
       if (!ctx || !canvas || !water || !lens) return
       if (!reduced) frame = requestAnimationFrame(paint)
@@ -118,30 +128,33 @@ export function Sea({ reduced, departure }: { reduced: boolean; departure: Motio
       const scale = Math.min(devicePixelRatio || 1, 1.5, Math.sqrt(1_400_000 / area))
       canvas.width = Math.round(canvas.clientWidth * scale)
       canvas.height = Math.round(canvas.clientHeight * scale)
-      water ??= caustics()
-      lens ??= airLens()
+      prepare()
       frame = requestAnimationFrame(paint)
     }
-    // The sticky water stays in the viewport even after the card covers it.
-    const unsubscribe = reduced ? undefined : departure.on('change', value => {
-      const next = value >= .9
+    // The sticky canvas intersects the viewport even while fully clipped.
+    function checkCoverage() {
+      const next = hidden()
       if (covered === next) return
       covered = next
       sync()
-    })
+    }
+    const stopDive = dive.on('change', checkCoverage)
+    const stopExit = departure.on('change', checkCoverage)
     const view = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; sync() })
     const size = new ResizeObserver(sync)
     view.observe(canvas)
     size.observe(canvas)
     document.addEventListener('visibilitychange', sync)
     return () => {
-      unsubscribe?.()
+      if (warmup !== undefined) window.cancelIdleCallback(warmup)
+      stopDive()
+      stopExit()
       view.disconnect()
       size.disconnect()
       cancelAnimationFrame(frame)
       document.removeEventListener('visibilitychange', sync)
     }
-  }, [reduced, departure])
+  }, [reduced, departure, dive])
 
   return <canvas ref={ref} aria-hidden="true"
     style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none' }} />

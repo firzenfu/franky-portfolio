@@ -18,11 +18,14 @@ import { WorksIndex } from './components/WorksIndex'
 function ImmersiveChapters() {
   const travel = useRef<HTMLDivElement>(null)
   const { scrollYProgress } = useScroll({ target: travel, offset: ['start end', 'end end'] })
+  const dive = useRef<HTMLDivElement>(null)
+  const { scrollYProgress: descent } = useScroll({ target: dive, offset: ['start start', 'end start'] })
   return (
     <>
       <AstralOpening passage={{ travel, progress: scrollYProgress }} />
-      <SelectedWorks arrival={scrollYProgress} />
-      <ClosingSequence />
+      <SelectedWorks arrival={scrollYProgress} descent={descent} />
+      <div className="dive-distance" ref={dive} aria-hidden="true" />
+      <ClosingSequence descent={descent} />
     </>
   )
 }

@@ -45,6 +45,7 @@ export function renderTiles(canvas: HTMLCanvasElement, image: HTMLImageElement, 
   const uniforms = {
     artwork: { value: texture }, grid: { value: new Vector2() }, aspect: { value: 2 },
     cursor: { value: new Vector2() }, hover: { value: 0 }, travel: { value: 0 }, clockTime: { value: 0 },
+    assembly: { value: 1 },
   }
   const material = new ShaderMaterial({ vertexShader, fragmentShader, uniforms, side: DoubleSide })
   const mesh = new Mesh(geometry, material)
@@ -55,16 +56,22 @@ export function renderTiles(canvas: HTMLCanvasElement, image: HTMLImageElement, 
   renderer.debug.onShaderError = fallback
   function paint(now: number) {
     frame = 0
-    if (failed || !visible || document.hidden || departure.get() >= .9) return
-    if (!reduced) frame = requestAnimationFrame(paint)
-    if (last && now - last < (hover ? 16 : 32)) return
+    if (failed || document.hidden || departure.get() >= .9) return
+    // Warm the shaders and photo once near the last slide, before a fast
+    // scroll can expose the static fallback. Stay idle until the reveal.
+    const inShot = visible && (reduced || entrance.get() > 0)
+    if (shown && !inShot) return
+    if (inShot && !reduced) frame = requestAnimationFrame(paint)
+    const moving = hover || entrance.get() < 1 || departure.get() > .001
+    if (last && now - last < (moving ? 15 : 32)) return
     const dt = last ? Math.min((now - last) / 1000, .08) : .016
     last = now
     const ease = 1 - Math.exp(-dt * 7)
     uniforms.clockTime.value += dt
     uniforms.hover.value += ease * (hover - uniforms.hover.value)
     uniforms.cursor.value.lerp(target, ease)
-    uniforms.travel.value = reduced ? 0 : .75 * (1 - entrance.get()) + departure.get()
+    uniforms.assembly.value = reduced ? 1 : entrance.get()
+    uniforms.travel.value = reduced ? 0 : departure.get()
     renderer.render(scene, camera)
     if (!shown && !failed) {
       ready()
@@ -74,7 +81,7 @@ export function renderTiles(canvas: HTMLCanvasElement, image: HTMLImageElement, 
   function sync() {
     cancelAnimationFrame(frame)
     last = 0
-    if (visible && !document.hidden && !failed) frame = requestAnimationFrame(paint)
+    if ((visible || !shown) && !document.hidden && !failed) frame = requestAnimationFrame(paint)
   }
   function size() {
     const w = canvas.clientWidth, h = canvas.clientHeight
@@ -98,6 +105,7 @@ export function renderTiles(canvas: HTMLCanvasElement, image: HTMLImageElement, 
   const resize = new ResizeObserver(size)
   const observer = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; sync() })
   const stop = departure.on('change', value => { if (!frame && value < .9) sync() })
+  const stopAssembly = entrance.on('change', value => { if (!frame && value > 0) sync() })
   size()
   resize.observe(canvas)
   observer.observe(canvas)
@@ -107,6 +115,7 @@ export function renderTiles(canvas: HTMLCanvasElement, image: HTMLImageElement, 
   link.addEventListener('pointerleave', leave)
   return () => {
     stop()
+    stopAssembly()
     cancelAnimationFrame(frame)
     observer.disconnect()
     resize.disconnect()

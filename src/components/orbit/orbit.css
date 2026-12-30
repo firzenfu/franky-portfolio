@@ -10,7 +10,8 @@
 .is-orbit .gallery-anchor { scroll-snap-stop: always; }
 .gallery-track { display: contents; }
 @media (prefers-reduced-motion: no-preference) {
-  /* Only the stage overlaps About. #work and all five stops stay in place. */
+  /* Extend just the sticky stage into both transitions. The five anchor
+     positions still depend only on the original gallery height. */
   .gallery.is-orbit { margin-top: -100dvh; background: transparent; scroll-snap-align: none; }
   /* Snap the bottom edge of the first view. A start-aligned stop here
      would take the last viewport away from the free-scroll area. */
@@ -28,18 +29,24 @@
   .is-orbit .gallery-track {
     display: block;
     position: absolute;
-    inset: calc(-1 * var(--passage)) 0 0;
+    inset: calc(-1 * var(--passage)) 0 calc(-1 * var(--descent));
     pointer-events: none;
   }
-  .is-orbit .gallery-stage { pointer-events: var(--work-input, auto); }
+  .is-orbit .gallery-stage {
+    pointer-events: var(--work-input, auto);
+    --sink: clamp(0, var(--descent-progress) * 1.35, 1);
+  }
   .is-orbit .orbit::after { opacity: clamp(0, 4 * var(--arrival) - 2.8, 1); }
   .is-orbit .orbit :is(.project-finder, .orbit-status, .orbit-controls) {
-    opacity: clamp(0, 5 * var(--arrival) - 3.75, 1);
+    opacity: clamp(0, min(5 * var(--arrival) - 3.75, 1.12 - 6 * var(--descent-progress)), 1);
+    transform: translateY(calc(-8cqh * var(--sink)));
+    transition: none;
   }
   .is-orbit .orbit[data-opening="true"] :is(.project-finder, .orbit-status, .orbit-controls) { opacity: 0; }
   .is-orbit .orbit-still {
-    translate: -50% calc(-50% + 64dvh * (1 - var(--arrival)));
-    rotate: calc(12deg * (var(--arrival) - 1));
+    translate: -50% calc(-50% + 64dvh * (1 - var(--arrival)) - 31dvh * var(--sink));
+    rotate: calc(12deg * (var(--arrival) - 1) - 9deg * var(--sink));
+    scale: calc(1 - .38 * var(--sink));
   }
 }
 .is-orbit .gallery-stage {
