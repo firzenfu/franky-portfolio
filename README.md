@@ -37,4 +37,4 @@ Replace the MP3 at the same public path to change the soundtrack, then rerun `np
 
 ## Video assets
 
-The gallery plays the local Monica Everett film on request. Legacy development videos in src/data/media.ts are placeholders for isolated component tests. Keep these URLs out of the public site.
+The gallery plays the local Skyfall film on request. Legacy development videos in src/data/media.ts are placeholders for isolated component tests. Keep these URLs out of the public site.

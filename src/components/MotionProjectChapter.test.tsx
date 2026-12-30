@@ -26,12 +26,12 @@ describe('MotionProjectChapter', () => {
     const { container } = render(<MotionProjectChapter />)
     const video = container.querySelector('video')
 
-    expect(screen.getByRole('heading', { name: 'Monica Everett' })).toBeInTheDocument()
-    expect(video).toHaveAttribute('src', '/videos/monica-everett-cinematic-edit.mp4')
-    expect(video).toHaveAttribute('poster', '/images/monica-everett-poster.jpg')
+    expect(screen.getByRole('heading', { name: 'Skyfall' })).toBeInTheDocument()
+    expect(video).toHaveAttribute('src', '/videos/skyfall.mp4')
+    expect(video).toHaveAttribute('poster', '/images/skyfall-poster.jpg')
     expect(video).toHaveAttribute('preload', 'metadata')
     expect(video).toHaveAttribute('loop')
-    expect(screen.getByRole('slider', { name: 'Film progress' })).toHaveAttribute('max', '20.06')
+    expect(screen.getByRole('slider', { name: 'Film progress' })).toHaveAttribute('max', '12.03')
   })
 
   it('offers accessible playback, sound, and seeking controls', async () => {
@@ -42,15 +42,15 @@ describe('MotionProjectChapter', () => {
     const video = container.querySelector('video') as HTMLVideoElement
 
     fireEvent.play(video)
-    expect(screen.getByRole('button', { name: 'Pause Monica Everett film' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Pause Skyfall film' })).toBeInTheDocument()
 
-    await user.click(screen.getByRole('button', { name: 'Turn Monica Everett film sound on' }))
+    await user.click(screen.getByRole('button', { name: 'Turn Skyfall film sound on' }))
     expect(foregroundAudio).toHaveBeenCalledTimes(1)
-    expect(screen.getByRole('button', { name: 'Mute Monica Everett film' })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('button', { name: 'Mute Skyfall film' })).toHaveAttribute('aria-pressed', 'true')
 
     fireEvent.change(screen.getByRole('slider', { name: 'Film progress' }), { target: { value: '12' } })
     expect(video.currentTime).toBe(12)
-    expect(screen.getByText('00:12 / 00:20')).toBeInTheDocument()
+    expect(screen.getByText('00:12 / 00:12')).toBeInTheDocument()
 
     window.removeEventListener('franky-portfolio:foreground-audio', foregroundAudio)
   })

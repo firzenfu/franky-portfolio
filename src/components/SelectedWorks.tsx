@@ -3,7 +3,7 @@ import { motion, useInView, useMotionValueEvent, useScroll, useTransform, type M
 import { artSource, scenes } from './orbit/projects'
 import { OrbitGallery } from './orbit/OrbitGallery'
 import { projects } from '../data/portfolio'
-import { monicaEverettProject } from '../data/motionProjects'
+import { skyfallProject } from '../data/motionProjects'
 import { AtelierDialog } from './AtelierDialog'
 import { StarPassage } from './StarPassage'
 import { GalleryDust } from './GalleryDust'
@@ -17,12 +17,12 @@ const hashIndex = () => scenes.findIndex(scene => location.hash === '#work-' + s
 const count = (n: number) => String(n).padStart(2, '0')
 
 function ProjectDetails({ scene, onClose }: { scene: typeof scenes[number]; onClose: () => void }) {
-  if (scene.id === monicaEverettProject.id) {
+  if (scene.id === skyfallProject.id) {
     return (
       <AtelierDialog title={scene.title} variant="film" onClose={onClose}>
         <video
           controls playsInline autoPlay
-          title={monicaEverettProject.videoTitle}
+          title={skyfallProject.videoTitle}
           src={scene.href}
           poster={scene.image}
           onPlay={() => window.dispatchEvent(new Event('franky-portfolio:foreground-audio'))}
@@ -105,7 +105,7 @@ export function SelectedWorks({ immersive = false }: { immersive?: boolean }) {
   })
   const [details, setDetails] = useState<typeof scenes[number] | null>(null)
   const active = scenes[index]
-  const isFilm = active.id === monicaEverettProject.id
+  const isFilm = active.id === skyfallProject.id
   const opensDialog = isFilm || active.external
   const others = scenes.filter(scene => scene !== active)
   const inView = useInView(stage, { amount: 0.55 })

@@ -14,18 +14,18 @@ export type MotionProject = {
   duration: number
 }
 
-export const monicaEverettProject: MotionProject = {
-  id: 'monica-everett',
-  title: 'Monica Everett',
-  subtitle: 'Cinematic anime edit',
-  kicker: 'Motion direction / 00:20 / 2026',
-  brief: 'A compact character film that moves from quiet restraint to magical impact without losing visual continuity.',
-  craft: 'Close framing, rhythmic reveals, color-led escalation, and sound shape a complete arc in twenty seconds.',
+export const skyfallProject: MotionProject = {
+  id: 'skyfall',
+  title: 'Skyfall',
+  subtitle: 'Fantasy short film',
+  kicker: 'Motion direction / 00:12 / 2026',
+  brief: 'A figure drops through a vaulted ruin and lands in front of a startled traveler.',
+  craft: 'Wide shots trace the fall through the arches. A cut to ground level follows the stranger from her landing to the first glimpse of her face.',
   disciplines: ['AI Direction', 'Editing', 'Sound Design', 'Visual Storytelling'],
   year: '2026',
-  video: '/videos/monica-everett-cinematic-edit.mp4',
-  poster: '/images/monica-everett-poster.jpg',
-  posterAlt: 'Monica Everett anime character in a cinematic scene',
-  videoTitle: 'Monica Everett cinematic anime edit',
-  duration: 20.06,
+  video: '/videos/skyfall.mp4',
+  poster: '/images/skyfall-poster.jpg',
+  posterAlt: 'Silver-haired woman with feline ears standing among sunlit ruins',
+  videoTitle: 'Skyfall fantasy short film',
+  duration: 12.03,
 }

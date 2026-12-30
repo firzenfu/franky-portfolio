@@ -1,4 +1,4 @@
-import { monicaEverettProject } from './motionProjects'
+import { skyfallProject } from './motionProjects'
 import { projects } from './portfolio'
 
 export type WorkCategory = 'Product' | 'AI' | 'Game' | 'Motion'
@@ -86,16 +86,16 @@ export const workItems: WorkItem[] = [
     external: true,
   },
   {
-    id: monicaEverettProject.id,
-    title: monicaEverettProject.title,
-    subtitle: monicaEverettProject.subtitle,
-    year: monicaEverettProject.year,
+    id: skyfallProject.id,
+    title: skyfallProject.title,
+    subtitle: skyfallProject.subtitle,
+    year: skyfallProject.year,
     category: 'Motion',
-    image: monicaEverettProject.poster,
-    imageAlt: monicaEverettProject.posterAlt,
-    href: monicaEverettProject.video,
-    summary: 'A compact character film shaped through rhythmic reveals, color, motion, and sound.',
-    tools: monicaEverettProject.disciplines,
+    image: skyfallProject.poster,
+    imageAlt: skyfallProject.posterAlt,
+    href: skyfallProject.video,
+    summary: 'A traveler encounters a mysterious stranger in sunlit ruins.',
+    tools: skyfallProject.disciplines,
     actionLabel: 'Watch film',
   },
 ]

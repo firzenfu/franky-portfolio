@@ -9,7 +9,7 @@ const exhibits = [
   { id: 'ai-support-assistant', art: 'ai', subtitle: 'Intelligent IT help desk', color: '#91ffea', tags: ['AI', 'Product'] },
   { id: 'bikes-r-us', art: 'bikes', color: '#ffba78', tags: ['Product', 'Data'] },
   { id: 'job-board', art: 'job', color: '#ebadff', tags: ['Product', 'Data'] },
-  { id: 'monica-everett', art: 'monica', color: '#ffcf92', tags: ['Motion'] },
+  { id: 'skyfall', art: 'skyfall', color: '#ffcf92', tags: ['Motion'] },
 ] satisfies {id: string; art: string; color: string; tags: Category[]; title?: string; subtitle?: string}[]
 
 export const scenes = exhibits.map(scene => {

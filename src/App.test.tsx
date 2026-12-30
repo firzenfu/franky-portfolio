@@ -160,7 +160,7 @@ describe('portfolio shell', () => {
     expect(gallery.getByRole('link', { name: 'View project' })).toHaveAttribute('href', '/star-card/')
     expect(stars.getAllByRole('button')).toHaveLength(4)
     for (const [title, slug] of [
-      ['Monica Everett', 'monica-everett'],
+      ['Skyfall', 'skyfall'],
       ['Bikes R Us', 'bikes-r-us'],
       ['Job Board', 'job-board'],
       ['Lunar Veil', 'star-card'],
@@ -193,16 +193,16 @@ describe('portfolio shell', () => {
 
   it('restores the linked project and wraps both slide arrows at the ends of the gallery', async () => {
     const user = userEvent.setup()
-    window.history.replaceState({}, '', '/#work-monica-everett')
+    window.history.replaceState({}, '', '/#work-skyfall')
     render(<App />)
     const work = screen.getByRole('region', { name: 'Selected works' })
     expect(work).toHaveTextContent('05 / 05')
-    expect(within(work).getByRole('heading')).toHaveTextContent('Monica Everett')
+    expect(within(work).getByRole('heading')).toHaveTextContent('Skyfall')
     await user.click(within(work).getByRole('button', { name: 'Next project' }))
     expect(work).toHaveTextContent('01 / 05')
     expect(window.location.hash).toBe('#work-star-card')
     await user.click(within(work).getByRole('button', { name: 'Previous project' }))
-    expect(window.location.hash).toBe('#work-monica-everett')
+    expect(window.location.hash).toBe('#work-skyfall')
     expect(work).toHaveTextContent('05 / 05')
   })
 
@@ -240,12 +240,12 @@ describe('portfolio shell', () => {
   it('loads the film on demand and removes the player when the dialog is cancelled', async () => {
     const user = userEvent.setup()
     const { container } = render(<App />)
-    await user.click(screen.getByRole('button', { name: 'Monica Everett' }))
+    await user.click(screen.getByRole('button', { name: 'Skyfall' }))
     expect(container.querySelector('video')).toBeNull()
     await user.click(screen.getByRole('button', { name: 'Watch film' }))
-    const dialog = screen.getByRole('dialog', { name: 'Monica Everett' })
-    const film = within(dialog).getByTitle('Monica Everett cinematic anime edit')
-    expect(film).toHaveAttribute('src', '/videos/monica-everett-cinematic-edit.mp4')
+    const dialog = screen.getByRole('dialog', { name: 'Skyfall' })
+    const film = within(dialog).getByTitle('Skyfall fantasy short film')
+    expect(film).toHaveAttribute('src', '/videos/skyfall.mp4')
     expect(film).toHaveAttribute('controls')
     fireEvent(dialog, new Event('cancel', { cancelable: true }))
     expect(dialog).not.toBeInTheDocument()
@@ -258,12 +258,12 @@ describe('portfolio shell', () => {
     render(<App />)
 
     expect(screen.getByRole('heading', { name: 'Built across product, AI, and motion.' })).toBeInTheDocument()
-    for (const title of ['Reconciliation Lab', 'Bikes R Us', 'Job Board', 'AI Support', '月镰', 'Monica Everett']) {
+    for (const title of ['Reconciliation Lab', 'Bikes R Us', 'Job Board', 'AI Support', '月镰', 'Skyfall']) {
       expect(screen.getByRole('heading', { name: title })).toBeInTheDocument()
     }
-    expect(screen.getByRole('link', { name: 'View Monica Everett' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'View Skyfall' })).toHaveAttribute(
       'href',
-      '/videos/monica-everett-cinematic-edit.mp4',
+      '/videos/skyfall.mp4',
     )
     expect(screen.getByRole('link', { name: 'Works' })).toHaveAttribute('aria-current', 'page')
 

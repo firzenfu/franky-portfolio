@@ -1,6 +1,6 @@
 import { useRef, useState, type CSSProperties } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
-import { monicaEverettProject, type MotionProject } from '../data/motionProjects'
+import { skyfallProject, type MotionProject } from '../data/motionProjects'
 
 const FOREGROUND_AUDIO_EVENT = 'franky-portfolio:foreground-audio'
 
@@ -12,7 +12,7 @@ export type MotionProjectChapterProps = {
   project?: MotionProject
 }
 
-export function MotionProjectChapter({ project = monicaEverettProject }: MotionProjectChapterProps) {
+export function MotionProjectChapter({ project = skyfallProject }: MotionProjectChapterProps) {
   const videoRef = useRef<HTMLVideoElement>(null)
   const reducedMotion = Boolean(useReducedMotion())
   const [playing, setPlaying] = useState(false)

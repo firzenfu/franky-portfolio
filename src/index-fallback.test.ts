@@ -43,7 +43,7 @@ describe('index fallback', () => {
 
     const cards = root?.querySelectorAll('#work article[id^="work-"] h3') as NodeListOf<HTMLElement>
     expect(Array.from(cards, card => card.dataset.project)).toEqual([
-      'Lunar Veil', 'AI Support', 'Bikes R Us', 'Job Board', 'Monica Everett',
+      'Lunar Veil', 'AI Support', 'Bikes R Us', 'Job Board', 'Skyfall',
     ])
 
     expect(root?.querySelector('a[href="https://github.com/firzenfu"]')).not.toBeNull()
