@@ -185,7 +185,8 @@
     pointer-events: none;
   }
   .contact-track .atelier-contact {
-    translate: 0 calc(var(--travel) * var(--exit));
+    position: sticky;
+    top: min(0px, 100dvh - var(--panel-height, 100dvh));
     overflow: clip;
   }
   .contact-track .contact-window {

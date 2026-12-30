@@ -1,4 +1,4 @@
-import { useState, type FormEvent, type RefObject } from 'react'
+import { useLayoutEffect, useRef, useState, type FormEvent, type RefObject } from 'react'
 import { motion, useTransform, type MotionStyle, type MotionValue } from 'framer-motion'
 import { buildMailtoUrl, navigateToMailto } from '../lib/mailto'
 import '../contact.css'
@@ -19,14 +19,30 @@ export function ContactScene({ exit }: { exit?: Exit }) {
           window.scrollBy({ top: bottom - window.innerHeight, behavior: 'instant' })
         }
       }}>
-      <ContactPanel />
+      <ContactPanel pin={!!exit?.progress} />
       {exit && <div className="contact-travel" ref={exit.travel} aria-hidden="true" />}
     </motion.section>
   )
 }
 
-function ContactPanel() {
+function ContactPanel({ pin }: { pin: boolean }) {
   const [showMailHint, setShowMailHint] = useState(false)
+  const panel = useRef<HTMLDivElement>(null)
+
+  // A tall form must scroll to its last link before sticking. Measure only
+  // on layout changes (including a resized textarea), never during scrolling.
+  useLayoutEffect(() => {
+    const node = panel.current
+    if (!pin || !node) return
+    const measure = () => node.style.setProperty('--panel-height', node.getBoundingClientRect().height + 'px')
+    measure()
+    const observer = window.ResizeObserver && new ResizeObserver(measure)
+    observer?.observe(node, { box: 'border-box' })
+    return () => {
+      observer?.disconnect()
+      node.style.removeProperty('--panel-height')
+    }
+  }, [pin])
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -42,7 +58,7 @@ function ContactPanel() {
   }
 
   return (
-    <div className="atelier-contact">
+    <div className="atelier-contact" ref={panel}>
       <div className="contact-window" aria-hidden="true">
         <div className="contact-illustration">
           <img src="/images/atelier-contact.webp" width="1672" height="941" alt="" loading="lazy" />

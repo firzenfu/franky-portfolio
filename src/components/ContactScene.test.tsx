@@ -1,4 +1,6 @@
+import { createRef } from 'react'
 import { cleanup, render, screen } from '@testing-library/react'
+import { motionValue } from 'framer-motion'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { navigateToMailto } from '../lib/mailto'
@@ -11,10 +13,38 @@ vi.mock('../lib/mailto', async importOriginal => ({
 
 afterEach(() => {
   cleanup()
+  vi.unstubAllGlobals()
+  vi.restoreAllMocks()
   vi.clearAllMocks()
 })
 
 describe('ContactScene', () => {
+  it('updates the sticky inset for a resized form without measuring on every scroll', () => {
+    let resize!: () => void
+    const disconnect = vi.fn()
+    vi.stubGlobal('ResizeObserver', class {
+      constructor(callback: () => void) { resize = callback }
+      observe() {}
+      disconnect = disconnect
+    })
+    const travel = createRef<HTMLDivElement>()
+    const progress = motionValue(0)
+    const { container, rerender } = render(<ContactScene exit={{ travel, progress }} />)
+    const panel = container.querySelector<HTMLElement>('.atelier-contact')!
+    const bounds = vi.spyOn(panel, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 390, 974.5))
+    resize()
+    expect(panel.style.getPropertyValue('--panel-height')).toBe('974.5px')
+    progress.set(.38)
+    progress.set(.72)
+    expect(bounds).toHaveBeenCalledTimes(1)
+    bounds.mockReturnValue(new DOMRect(0, 0, 390, 1070))
+    resize()
+    expect(panel.style.getPropertyValue('--panel-height')).toBe('1070px')
+    rerender(<ContactScene exit={{ travel }} />)
+    expect(disconnect).toHaveBeenCalled()
+    expect(panel.style.getPropertyValue('--panel-height')).toBe('')
+  })
+
   it('anchors the last chapter and loads its decorative artwork lazily', () => {
     render(<ContactScene />)
     const scene = screen.getByRole('region', { name: 'Let’s talk.' })

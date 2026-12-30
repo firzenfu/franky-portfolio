@@ -26,11 +26,13 @@ export function ClosingSequence() {
             event.currentTarget.scrollIntoView({ block: 'end', behavior: 'instant' })
           }
         }}>
-        <motion.div className="closing-card"
-          style={reduced ? undefined : { clipPath, '--remaining': remaining } as MotionStyle}>
-          <ClosingArtwork progress={progress} reduced={reduced} nearCard={nearCard} />
-          <Signature />
-        </motion.div>
+        <div className="closing-track">
+          <motion.div className="closing-card"
+            style={reduced ? undefined : { clipPath, '--remaining': remaining } as MotionStyle}>
+            <ClosingArtwork progress={progress} reduced={reduced} nearCard={nearCard} />
+            <Signature />
+          </motion.div>
+        </div>
       </section>
     </>
   )

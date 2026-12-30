@@ -188,12 +188,21 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  /* Keep #card at its real anchor. Only the art and signature move into
-     the last screen of the Contact track, below the same cut as the intro. */
+  /* Extend the sticky track back over Contact without moving #card or its
+     snap point. The browser pins both panels in the same scroll frame. */
   .closing-arrival {
     position: relative;
+    display: flow-root;
     margin-top: -100dvh;
     pointer-events: none;
+  }
+  .closing-track {
+    margin-top: calc(-1 * var(--travel));
+  }
+  .closing-track::after {
+    content: '';
+    display: block;
+    height: var(--travel);
   }
   .closing-card {
     --rise: 58dvh;
@@ -201,7 +210,8 @@
     --shade-offset: min(28%, calc(var(--rise) * var(--remaining) * .66));
     overflow: clip;
     pointer-events: auto;
-    translate: 0 calc(-1 * var(--travel) * var(--remaining));
+    position: sticky;
+    top: 0;
   }
   .closing-card__sky img {
     translate: -53% calc(var(--rise) * var(--remaining));
