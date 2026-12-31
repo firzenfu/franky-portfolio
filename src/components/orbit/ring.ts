@@ -3,7 +3,7 @@ import {
   PlaneGeometry, Raycaster, Scene, ShaderMaterial, TextureLoader, Vector2, WebGLRenderer,
 } from 'three'
 import type { MotionValue } from 'framer-motion'
-import { artSource, scenes } from './projects'
+import { scenes } from './projects'
 import { createPrism } from './prism'
 import { submerged } from '../depths/dive'
 import glass from './glass.frag?raw'
@@ -76,13 +76,15 @@ export function createRing(canvas: HTMLCanvasElement, position: MotionValue<numb
   const behind = { value: new FramebufferTexture(1, 1) }
   const cards = scenes.map((scene, index) => {
     const loaded = { value: 0 }
-    const artwork = loader.load(artSource(scene.art), () => { loaded.value = 1 }, undefined, fail)
+    const artwork = loader.load(scene.image, () => { loaded.value = 1 }, undefined, fail)
+    const { x, y, w, h, fit } = scene.preview
     artwork.anisotropy = 4
     const material = new ShaderMaterial({
       vertexShader: vertex, fragmentShader: glass, side: DoubleSide,
       transparent: true, depthWrite: false, forceSinglePass: true,
       uniforms: {
         behind, loaded, artwork: { value: artwork }, lettering: { value: makeLettering(scene.title) },
+        crop: { value: [x, 1 - y - h, w, h] }, fit: { value: fit },
         screenSize: { value: screenSize }, pointer: { value: pointer },
         accent: { value: colors[index].clone().convertLinearToSRGB() },
         hover: { value: 0 }, time: { value: 0 }, facing: { value: 0 },

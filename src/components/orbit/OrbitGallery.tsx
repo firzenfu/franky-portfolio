@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type MouseEvent } from 'react'
 import { useInView, type MotionValue } from 'framer-motion'
 import { ArrowLeft, ArrowRight } from 'lucide-react'
 import type { Ring } from './ring'
-import { artSource, scenes } from './projects'
+import { scenes } from './projects'
 import { ProjectFinder } from './ProjectFinder'
 import './orbit.css'
 
@@ -29,6 +29,7 @@ export function OrbitGallery({ index, position, arrival, departure, choose, onOp
   const [opening, setOpening] = useState(false)
   const near = useInView(canvas, { margin: '80% 0px', once: true })
   const active = scenes[index]
+  const { x, y, w, h, fit } = active.preview
   const animated = ready && !reduced && !failed
   const action = film ? 'Watch film' : 'View project'
   const selection = useRef<(n: number) => void>(() => {})
@@ -98,7 +99,13 @@ export function OrbitGallery({ index, position, arrival, departure, choose, onOp
       {!animated && (
         <button className="orbit-still" type="button" onClick={activate} tabIndex={-1}
           aria-label={(film ? 'Play ' : 'Open ') + active.title}>
-          <img src={artSource(active.art)} alt="" loading="lazy" draggable={false} />
+          <picture style={{ height: (100 * fit) + '%' }}>
+            <img src={active.image} alt="" loading="lazy" draggable={false}
+              style={{
+                width: (100 / w) + '%', height: (100 / h) + '%',
+                left: (-100 * x / w) + '%', top: (-100 * y / h) + '%',
+              }} />
+          </picture>
           <span>{active.title}</span>
         </button>
       )}
