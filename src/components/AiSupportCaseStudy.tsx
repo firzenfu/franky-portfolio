@@ -13,6 +13,9 @@ export function AiSupportCaseStudy() {
   return (
     <main className="case-study">
       <nav className="case-nav" aria-label="Case study navigation">
+        <a className="case-return" href="/#work-ai-support-assistant">
+          <span aria-hidden="true">←</span> Work
+        </a>
         <a href="/">Home</a>
         <a href="https://github.com/firzenfu/ai-support-assistant" target="_blank" rel="noreferrer">
           View repository
@@ -29,7 +32,7 @@ export function AiSupportCaseStudy() {
           </a>
         </motion.div>
 
-        <motion.figure className="case-hero-media" initial={reducedMotion ? false : { opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }}>
+        <motion.figure className="case-hero-media" initial={reducedMotion ? false : { opacity: 0, scale: 1.04 }} animate={{ opacity: 1, scale: 1 }}>
           <img src="/images/ai-support-assistant.png" alt="AI Support Assistant conversation and ticket interface" />
         </motion.figure>
       </header>

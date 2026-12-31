@@ -1,11 +1,12 @@
 import {
   CanvasTexture, Color, DataTexture, DoubleSide, FramebufferTexture, LinearFilter, Mesh, PerspectiveCamera,
-  PlaneGeometry, Raycaster, RGFormat, Scene, ShaderMaterial, TextureLoader, Vector2, WebGLRenderer,
+  PlaneGeometry, Quaternion, Raycaster, RGFormat, Scene, ShaderMaterial, TextureLoader, Vector2, WebGLRenderer,
 } from 'three'
 import type { MotionValue } from 'framer-motion'
 import { scenes } from './projects'
 import { createPrism } from './prism'
 import { GlassWake } from './GlassWake'
+import { fillDistance } from './flight'
 import { submerged } from '../depths/dive'
 import glass from './glass.frag?raw'
 
@@ -48,7 +49,7 @@ function makeLettering(title: string) {
 }
 
 export interface Ring {
-  focus: (open: boolean) => void
+  focus: (index: number, progress: number) => void
   pause: (paused: boolean) => void
   dispose: () => void
 }
@@ -73,6 +74,7 @@ export function createRing(canvas: HTMLCanvasElement, position: MotionValue<numb
   const target = new Vector2()
   const screenSize = new Vector2()
   const raycaster = new Raycaster()
+  const identity = new Quaternion()
   const accent = new Color()
   const behind = { value: new FramebufferTexture(1, 1) }
   const wakes = scenes.map(() => new GlassWake())
@@ -94,7 +96,7 @@ export function createRing(canvas: HTMLCanvasElement, position: MotionValue<numb
         screenSize: { value: screenSize }, pointer: { value: pointer },
         spot: { value: new Vector2(.5, .5) }, slopes: { value: slopes }, rippling: { value: false },
         accent: { value: colors[index].clone().convertLinearToSRGB() },
-        hover: { value: 0 }, time: { value: 0 }, facing: { value: 0 },
+        hover: { value: 0 }, time: { value: 0 }, facing: { value: 0 }, flight: { value: 0 },
       },
     })
     const card = new Mesh(plate, material)
@@ -105,7 +107,8 @@ export function createRing(canvas: HTMLCanvasElement, position: MotionValue<numb
   let width = 0, height = 0, compact = false, cardWidth = 0, radius = 0
   let frame = 0, previous = 0, time = 0, current = position.get(), zoom = 0, hover = -1
   let tracking = false, moved = false
-  let visible = false, paused = false, entering = false, disposed = false, shown = false, compiled = false
+  let subject = -1
+  let visible = false, paused = false, disposed = false, shown = false, compiled = false
   const resize = () => {
     leave()
     width = canvas.clientWidth
@@ -144,7 +147,7 @@ export function createRing(canvas: HTMLCanvasElement, position: MotionValue<numb
     delta -= Math.round(delta / scenes.length) * scenes.length
     // Let the slow rotation and dust idle at 30fps. Resume full speed on
     // input and throughout each turn or camera move.
-    const idle = Math.abs(delta) < .001 && rising < .001 && descent < .001 && !entering && zoom < .001 &&
+    const idle = Math.abs(delta) < .001 && rising < .001 && descent < .001 && zoom === 0 &&
       !moved && !wakes.some(wake => wake.active) && pointer.distanceToSquared(target) < .0001
     if (previous && now - previous < (idle ? 32 : 15)) {
       frame = requestAnimationFrame(paint)
@@ -154,7 +157,6 @@ export function createRing(canvas: HTMLCanvasElement, position: MotionValue<numb
     previous = now
     time += dt
     current += Math.abs(delta) < .0003 ? delta : delta * (1 - Math.exp(-dt * 11))
-    zoom += ((entering ? 1 : 0) - zoom) * (1 - Math.exp(-dt * 10))
     pointer.lerp(target, 1 - Math.exp(-dt * 6))
     const phase = (current % scenes.length + scenes.length) % scenes.length
     const lower = Math.floor(phase)
@@ -163,7 +165,7 @@ export function createRing(canvas: HTMLCanvasElement, position: MotionValue<numb
     // framing already puts the front card higher, so it needs less lift.
     const dive = descent * descent * (3 - 2 * descent)
     camera.position.y = rising * (compact ? 4.9 : 4.55) - dive * (compact ? 2.1 : 3.08)
-    camera.position.z = 15 + rising * (compact ? 1.4 : -.35) - zoom * 5 + dive * 6
+    camera.position.z = 15 + rising * (compact ? 1.4 : -.35) + dive * 6
     prism.update(time, -current * turn - rising * 2.8 - dive * 2.16, accent, pointer.x, pointer.y)
     cards.forEach((card, index) => {
       const theta = (index - current) * turn - rising * (compact ? .08 : .15) - dive * (compact ? .1 : .23)
@@ -177,6 +179,19 @@ export function createRing(canvas: HTMLCanvasElement, position: MotionValue<numb
         -.023 + .011 * drift + pointer.x * .012 + .27 * rising - dive * .16, 'YXZ')
       card.scale.set(cardWidth, cardWidth / 1.55, 1)
       const u = card.material.uniforms
+      // Fly only the selected pane to the lens. The camera's off-centre
+      // view normally leaves room for the finder and the phone controls.
+      const selected = index === subject
+      card.visible = selected || zoom < .5
+      u.flight.value = selected ? zoom : -zoom
+      if (selected && zoom > 0) {
+        const distance = fillDistance(cardWidth, camera.aspect, u.fit.value)
+        const span = distance * 2 / 3
+        card.position.x += ((compact ? 0 : -.038 * camera.aspect * span) - card.position.x) * zoom
+        card.position.y += (camera.position.y - (compact ? .14 : .014) * span - card.position.y) * zoom
+        card.position.z += (camera.position.z - distance - card.position.z) * zoom
+        card.quaternion.slerp(identity, zoom)
+      }
       u.time.value = time + index
       u.facing.value = facing
     })
@@ -241,7 +256,7 @@ export function createRing(canvas: HTMLCanvasElement, position: MotionValue<numb
     hover = next
   }
   function point(event: PointerEvent) {
-    if (!event.isPrimary || event.pointerType === 'touch') return
+    if (zoom > 0 || !event.isPrimary || event.pointerType === 'touch') return
     coordinates(event, target)
     tracking = moved = true
   }
@@ -294,7 +309,11 @@ export function createRing(canvas: HTMLCanvasElement, position: MotionValue<numb
   canvas.addEventListener('webglcontextlost', fail)
   document.addEventListener('visibilitychange', sync)
   return {
-    focus(open) { entering = open },
+    focus(index, progress) {
+      if (zoom === 0 && progress > 0) leave()
+      subject = index
+      zoom = progress
+    },
     pause(value) { paused = value; sync() },
     dispose() {
       disposed = true

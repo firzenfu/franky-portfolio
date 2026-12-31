@@ -1,0 +1,158 @@
+/* Keep the expanded glass visible underneath the native dialog as it dissolves. */
+.gallery .atelier-dialog {
+  --paper: #080b14;
+  --page-inset: clamp(1.25rem, 5.5vw, 8rem);
+  --typewriter: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+  width: 100%;
+  height: 100dvh;
+  max-height: none;
+  overflow: auto;
+  border: 0;
+  background: var(--paper);
+  color: #fff9f1;
+  scrollbar-color: var(--starlight) transparent;
+}
+.gallery .atelier-dialog::backdrop { background: transparent; backdrop-filter: none; }
+.gallery .atelier-dialog .dialog-content { padding: 0; }
+.gallery .atelier-dialog .dialog-close {
+  position: fixed;
+  top: max(1rem, env(safe-area-inset-top));
+  right: max(1rem, env(safe-area-inset-right));
+  background: #080b14de;
+  border: 1px solid #ffffff52;
+  border-radius: 50%;
+}
+.gallery .atelier-dialog :is(.dialog-close, a):hover {
+  color: var(--starlight);
+  border-color: currentColor;
+}
+.gallery .atelier-dialog :is(.dialog-close, a):focus-visible {
+  outline: 2px solid var(--starlight);
+  outline-offset: 4px;
+}
+.gallery .atelier-dialog a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  text-decoration-color: var(--starlight);
+}
+
+.orbit-project {
+  --sky: url('/images/atelier-bikes.webp');
+  --glow: #834b242e;
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  align-content: center;
+  gap: clamp(1.5rem, 3.5dvh, 3rem) 5vw;
+  min-height: 100dvh;
+  padding: max(5rem, 7dvh) max(var(--page-inset), (100vw - 106rem) / 2);
+  background: radial-gradient(ellipse at 72% 58%, var(--glow), transparent 78%);
+}
+.orbit-project[data-project="job-board"] {
+  --sky: url('/images/atelier-job.webp');
+  --glow: #643f9b47;
+}
+.orbit-project .chapter-label,
+.orbit-film header span {
+  color: var(--starlight);
+  font: 400 clamp(.83rem, 1vw, 1.05rem)/1.55 var(--typewriter);
+  text-transform: uppercase;
+  letter-spacing: .09em;
+}
+.orbit-project .chapter-title {
+  font-size: clamp(3.25rem, 6.25vw, 7.4rem);
+  text-wrap: balance;
+}
+.orbit-narrative p {
+  max-width: 45ch;
+  margin: 0 0 1em;
+  font-size: clamp(1rem, 1.25vw, 1.25rem);
+  text-wrap: pretty;
+}
+.orbit-narrative .project-tools {
+  margin: 1.5em 0 .75em;
+  font: 400 clamp(.88rem, 1.04vw, 1.1rem)/1.7 var(--typewriter);
+}
+
+/* The illustration surrounds the real capture, with the fictional UI hidden
+   behind the same screenshot the visitor saw on the rotating card. */
+.orbit-project figure {
+  position: relative;
+  align-self: center;
+  grid-area: 1 / 2 / 3 / 3;
+  min-width: 0;
+  margin: 0;
+}
+.orbit-project figure::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  top: 50%;
+  left: -20%;
+  translate: 0 -50%;
+  width: 140%;
+  aspect-ratio: 1672 / 941;
+  background: var(--sky) center / cover;
+  mask-image: radial-gradient(ellipse, #000 53%, transparent 71%);
+}
+.orbit-capture {
+  overflow: hidden;
+  border-radius: clamp(.5rem, .8vw, 1rem);
+  box-shadow: 0 0 0 1px var(--starlight), 0 12px 48px #01041196;
+}
+.orbit-capture img { margin: 0; }
+.orbit-project[data-project="bikes-r-us"] img {
+  /* Omit the browser toolbar from the application's sales screen. */
+  aspect-ratio: 1907 / 908;
+  object-fit: cover;
+  object-position: bottom;
+}
+
+.gallery .atelier-dialog.is-film {
+  background: radial-gradient(ellipse at center, #251e16, #030406 79%);
+}
+.orbit-film {
+  min-height: 100dvh;
+  display: grid;
+  align-content: center;
+  gap: 1rem;
+  width: min(92%, max(18rem, (100dvh - 12rem) * 16 / 9));
+  margin-inline: auto;
+  padding-block: 1.5rem;
+}
+.orbit-film header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: .75rem;
+  padding-right: 3rem;
+}
+.orbit-film .chapter-title { font-size: clamp(2.45rem, 5.6dvh, 4.5rem); }
+.orbit-film video { max-height: none; aspect-ratio: 16 / 9; object-fit: contain; }
+.orbit-film a { justify-self: end; }
+
+@media (max-width: 900px) {
+  .orbit-project {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 5rem max(var(--page-inset), (100vw - 40rem) / 2) 2.5rem;
+    gap: clamp(2.5rem, 12vw, 5rem);
+  }
+  .orbit-project .chapter-title { font-size: clamp(3rem, 12vw, 5.4rem); }
+  .orbit-project figure { grid-area: auto; }
+  .orbit-narrative p { max-width: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .gallery .atelier-dialog[open] { animation: orbit-detail-in .32s ease-out; }
+  .orbit-project header, .orbit-narrative, .orbit-film header {
+    animation: orbit-copy-in .42s cubic-bezier(.22, .7, .25, 1);
+  }
+}
+@keyframes orbit-detail-in { from { opacity: 0; } }
+@keyframes orbit-copy-in { from { opacity: 0; transform: translateY(16px); } }

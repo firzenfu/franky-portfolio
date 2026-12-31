@@ -7,6 +7,9 @@
   --card-width: min(46cqw, 84cqh);
 }
 
+/* Keep the sticky stage anchored to the viewport even when locking scroll.
+   A body with overflow-x: hidden becomes its own scroller in that case. */
+body:has(.is-orbit) { overflow: clip visible; }
 .is-orbit .gallery-anchor { scroll-snap-stop: always; }
 .gallery-track { display: contents; }
 @media (prefers-reduced-motion: no-preference) {
@@ -42,12 +45,30 @@
     transform: translateY(calc(-8cqh * var(--sink)));
     transition: none;
   }
-  .is-orbit .orbit[data-opening="true"] :is(.project-finder, .orbit-status, .orbit-controls) { opacity: 0; }
+  html:has(.is-orbit) { scrollbar-gutter: stable; }
+  html:has(.orbit[data-opening="true"]) { overflow: hidden; }
+  .is-orbit .orbit[data-opening="true"]::after,
+  .is-orbit .orbit[data-opening="true"] :is(.project-finder, .orbit-status, .orbit-controls),
+  body:has(.orbit[data-opening="true"]) :is(.astral-header, .music-control, .command-trigger) {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .18s ease-out;
+  }
   .is-orbit .orbit-still {
     translate: -50% calc(-50% + 64dvh * (1 - var(--arrival)) - 31dvh * var(--sink));
     rotate: calc(12deg * (var(--arrival) - 1) - 9deg * var(--sink));
     scale: calc(1 - .38 * var(--sink));
   }
+  .is-orbit .orbit[data-opening="true"] .orbit-still {
+    left: 50%;
+    top: 50%;
+    translate: -50% -50%;
+    width: max(110cqw, 240cqh);
+    background: none;
+    opacity: .055;
+    pointer-events: none;
+  }
+  .orbit[data-opening="true"] .orbit-still span { display: none; }
 }
 .is-orbit .gallery-stage {
   padding: 0;

@@ -132,7 +132,44 @@ button svg {
 .header-actions {
   justify-self: end;
   display: flex;
+  align-items: center;
   gap: 10px;
+}
+.collection-return {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  gap: 6px;
+  margin-right: 6px;
+  color: #dbe7fc;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.collection-return span {
+  font-size: 17px;
+}
+.collection-return:hover,
+.collection-return:focus-visible {
+  color: #fff;
+  text-shadow: 0 0 14px #a8c9ff;
+}
+@media (max-width: 400px) {
+  .wordmark-en { display: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 3;
+    background: linear-gradient(119deg, #050b17 18%, #25314d 54%, #090d19 80%);
+    opacity: 0;
+    animation: lunar-glass-fade 480ms ease-out;
+  }
+  @keyframes lunar-glass-fade {
+    from { opacity: 1; }
+  }
 }
 .icon-button {
   width: 42px;

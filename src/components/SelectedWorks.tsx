@@ -3,9 +3,8 @@ import { motion, useInView, useMotionValueEvent, useScroll, useTransform, type M
 import { cutPath } from '../lib/introCut'
 import { artSource, scenes } from './orbit/projects'
 import { OrbitGallery } from './orbit/OrbitGallery'
-import { projects } from '../data/portfolio'
+import { ProjectDetails } from './orbit/ProjectDetails'
 import { skyfallProject } from '../data/motionProjects'
-import { AtelierDialog } from './AtelierDialog'
 import { StarPassage } from './StarPassage'
 import { GalleryDust } from './GalleryDust'
 import { CardShimmer } from './CardShimmer'
@@ -18,35 +17,6 @@ const hashIndex = () => scenes.findIndex(scene => location.hash === '#work-' + s
 const count = (n: number) => String(n).padStart(2, '0')
 const controlsReady = .82
 const controlsLeave = .16
-
-function ProjectDetails({ scene, onClose }: { scene: typeof scenes[number]; onClose: () => void }) {
-  if (scene.id === skyfallProject.id) {
-    return (
-      <AtelierDialog title={scene.title} variant="film" onClose={onClose}>
-        <video
-          controls playsInline autoPlay
-          title={skyfallProject.videoTitle}
-          src={scene.href}
-          poster={scene.image}
-          onPlay={() => window.dispatchEvent(new Event('franky-portfolio:foreground-audio'))}
-        />
-        <a href={scene.href} target="_blank" rel="noreferrer">Open film in a new tab ↗</a>
-      </AtelierDialog>
-    )
-  }
-  const project = projects.find(entry => entry.slug === scene.id)!
-  return (
-    <AtelierDialog title={scene.title} onClose={onClose}>
-      <p className="chapter-label">{project.year} · {project.subtitle}</p>
-      <h2 className="chapter-title">{scene.title}</h2>
-      <img src={scene.image} alt={scene.imageAlt} />
-      <p>{project.problem}</p>
-      <p>{project.solution}</p>
-      <p className="project-tools">{scene.tools.join('  ·  ')}</p>
-      <a href={scene.href} target="_blank" rel="noreferrer">View GitHub profile ↗</a>
-    </AtelierDialog>
-  )
-}
 
 function SlideArrow({ previous, onClick }: { previous?: boolean; onClick: () => void }) {
   return (
@@ -177,7 +147,7 @@ export function SelectedWorks({ arrival, descent }: {
     function keyDown(event: KeyboardEvent) {
       if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.defaultPrevented) return
       if (!reduced && canInteract.get() === 'none') return
-      if (document.querySelector('[aria-modal="true"], dialog[open]')) return
+      if (document.querySelector('[aria-modal="true"], dialog[open], .orbit[data-opening="true"]')) return
       if ((event.target as Element)?.closest?.('input, textarea, select, [contenteditable]')) return
       if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return
       event.preventDefault()
@@ -214,7 +184,7 @@ export function SelectedWorks({ arrival, descent }: {
         }
       }}
       onTouchStart={event => {
-        if ((event.target as Element).closest?.('.project-finder')) return
+        if ((event.target as Element).closest?.('.project-finder, .orbit[data-opening="true"]')) return
         const point = event.touches[0]
         touch.current = event.touches.length === 1 ? { x: point.clientX, y: point.clientY } : null
       }}

@@ -12,6 +12,7 @@ import { HeroScene } from './components/HeroScene'
 import { AstralOpening } from './components/AstralOpening'
 import { SelectedWorks } from './components/SelectedWorks'
 import { SiteNav } from './components/SiteNav'
+import { StarlightCursor } from './components/StarlightCursor'
 import { ToolsPage } from './components/ToolsPage'
 import { WorksIndex } from './components/WorksIndex'
 
@@ -37,6 +38,7 @@ function App() {
       <>
         <AiSupportCaseStudy />
         <CommandPalette />
+        <StarlightCursor />
       </>
     )
   }
@@ -62,6 +64,7 @@ function App() {
         </main>
       )}
       <CommandPalette />
+      <StarlightCursor />
     </>
   )
 }

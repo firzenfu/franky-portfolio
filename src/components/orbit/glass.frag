@@ -2,7 +2,7 @@ uniform sampler2D artwork, lettering, behind, slopes;
 uniform vec4 crop;
 uniform vec3 accent;
 uniform vec2 screenSize, pointer, spot;
-uniform float facing, time, loaded, hover, fit;
+uniform float facing, time, loaded, hover, fit, flight;
 uniform bool rippling;
 varying vec2 vUv;
 
@@ -102,6 +102,21 @@ void main() {
   vec2 delta = p - focus;
   float lens = hover * exp(-18. * dot(delta, delta));
   vec2 bend = .021 * slope - .26 * delta * lens;
+  // The star above the title sends a wave through the pane. Reversing
+  // the same progress pulls the spectrum back into the returning card.
+  float travel = max(flight, 0.);
+  vec3 flare = vec3(0.);
+  if (travel > 0.) {
+    vec2 radial = p - vec2(0., .142);
+    float radius = length(radial);
+    float d = radius - (.88 * travel - .025);
+    float wave = smoothstep(0., .14, travel) * (1. - smoothstep(.64, 1., travel));
+    float crest = wave * exp(-92. * d * d);
+    bend += radial / max(.002, radius) * (.043 * sin(43. * d) * crest);
+    vec3 prism = .5 + .5 * cos(53. * d + vec3(0., 2.1, 4.2));
+    flare = crest * (.15 * accent + .12 * prism + .4 * exp(-110. * abs(d)));
+    flare += mix(accent, vec3(1.), .67) * crest * stardust(radial * (1.32 - .6 * travel));
+  }
   vec2 offset = normal * bevel * .036 + p * .024 + pointer * .005;
   offset += look * .018 + bend * .57;
   vec2 screen = gl_FragCoord.xy / screenSize;
@@ -119,9 +134,9 @@ void main() {
   photoUV += (warp - look * vec2(.011, .016)) * border;
   // Soften small UI lettering only under the foreground title.
   float shade = smoothstep(.18, .64, length((p - titleShift * vec2(1.55, 1.)) * vec2(.73, 1.66)));
-  float frost = (1. - shade) * 2.45 * (1. - step(.99, fit));
+  float frost = (1. - shade) * 2.45 * (1. - step(.99, fit)) * (1. - travel);
   vec3 photo = capture(photoUV, frost);
-  if (hover > .001 || rippling) {
+  if (hover > .001 || rippling || travel > 0.) {
     vec2 dispersion = warp * border * .21;
     photo.r = capture(photoUV + dispersion, frost).r;
     photo.b = capture(photoUV - dispersion, frost).b;
@@ -141,7 +156,16 @@ void main() {
   if (hover > .001) face += hover * hologram(face, p + .024 * slope, focus, shade, rim, bevel);
   float reflection = dot(slope, vec2(.6, .8));
   face += vec3(.47,.79,1.) * (.18 * reflection + .23 * reflection * reflection) * (.35 + .65 * shade);
+  vec3 plate = face;
   printTitle(face, uv - titleShift);
+  face = mix(face, plate, smoothstep(.1, .52, travel));
+  if (travel > 0.) {
+    face = mix(face, photo, .62 * coverage * smoothstep(.23, .76, travel));
+    face += flare * (1. - .68 * face);
+    vec3 night = vec3(.014, .028, .06) + accent * (.025 + .08 * exp(-6. * dot(p, p)));
+    face = mix(face, night, .97 * smoothstep(.72, 1., travel));
+  }
   float alpha = (.86 + .06 * facing + .16 * rim) * smoothstep(-aa, aa, dist);
+  alpha = mix(alpha, 1., smoothstep(.66, 1., travel)) * smoothstep(-.5, 0., flight);
   gl_FragColor = vec4(face, min(1., alpha) * (gl_FrontFacing ? 1. : .5));
 }
