@@ -5,6 +5,39 @@ uniform vec2 screenSize, pointer;
 uniform float facing, time, loaded, hover, fit;
 varying vec2 vUv;
 
+// Distort the title texture independently of the preview underneath.
+void printTitle(inout vec3 glass, vec2 uv) {
+  float side = 1. - smoothstep(.045, .72, facing);
+  if (side == 0.) {
+    vec4 ink = texture2D(lettering, uv);
+    glass = mix(glass, ink.rgb * (.5 + .5 * facing), ink.a);
+    return;
+  }
+
+  // Anchor the strokes to the centre of the title. Let neighbouring
+  // letters lengthen at slightly different rates as the light passes.
+  vec2 p = uv - vec2(.5, .44);
+  float wave = sin(21. * p.x - 1.7 * time);
+  p.x *= 1. + .16 * side;
+  p.y /= 1. + (.38 + .06 * wave) * side;
+  p.y += .003 * wave * side;
+  vec2 glyph = p + vec2(.5, .44);
+
+  // Thin, moving scan bands interrupt the strokes. Size the colour
+  // separation in screen pixels so the narrowest cards keep their shape.
+  float pixel = clamp(fwidth(uv.x), .003, .011);
+  float scan = 1. - smoothstep(.01, .075, abs(fract(uv.y * 15. - time * .29) - .5));
+  glyph.x += pixel * scan * side * sin(89. * uv.y + time);
+  vec2 split = vec2(pixel * (1.55 + .3 * wave), .002 * wave) * side;
+  vec4 ink = texture2D(lettering, glyph);
+  vec4 red = texture2D(lettering, glyph + split);
+  vec4 blue = texture2D(lettering, glyph - split);
+  vec3 rgb = vec3(red.r * red.a, ink.g * ink.a, blue.b * blue.a);
+  float strength = (1. - .68 * scan) * (gl_FrontFacing ? .85 + .15 * hover : .61);
+  vec3 fringe = glass * (1. - .65 * max(max(rgb.r, rgb.g), rgb.b)) + rgb * strength;
+  glass = mix(mix(glass, ink.rgb * (.5 + .5 * facing), ink.a), fringe, side);
+}
+
 void main() {
   vec2 uv = gl_FrontFacing ? vUv : vec2(1. - vUv.x, vUv.y);
   vec2 p = (uv - .5) * vec2(1.55, 1.);
@@ -44,8 +77,7 @@ void main() {
   face += vec3(.62,.83,1.) * glint * (.03 + .07 * hover);
   face *= mix(vec3(1.), accent, .18) * (.36 + .64 * facing);
   face += mix(accent, vec3(1.), shine * .5) * (rim * .73 + lip * .18 + bevel * .27) * (.26 + .74 * shine);
-  vec4 ink = texture2D(lettering, uv);
-  face = mix(face, ink.rgb * (.5 + .5 * facing), ink.a * (gl_FrontFacing ? 1. : .08));
+  printTitle(face, uv);
   float alpha = (.86 + .06 * facing + .16 * rim) * smoothstep(-aa, aa, dist);
   gl_FragColor = vec4(face, min(1., alpha) * (gl_FrontFacing ? 1. : .5));
 }
