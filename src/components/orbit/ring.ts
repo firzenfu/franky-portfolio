@@ -1,10 +1,11 @@
 import {
-  CanvasTexture, Color, DoubleSide, FramebufferTexture, LinearFilter, Mesh, PerspectiveCamera,
-  PlaneGeometry, Raycaster, Scene, ShaderMaterial, TextureLoader, Vector2, WebGLRenderer,
+  CanvasTexture, Color, DataTexture, DoubleSide, FramebufferTexture, LinearFilter, Mesh, PerspectiveCamera,
+  PlaneGeometry, Raycaster, RGFormat, Scene, ShaderMaterial, TextureLoader, Vector2, WebGLRenderer,
 } from 'three'
 import type { MotionValue } from 'framer-motion'
 import { scenes } from './projects'
 import { createPrism } from './prism'
+import { GlassWake } from './GlassWake'
 import { submerged } from '../depths/dive'
 import glass from './glass.frag?raw'
 
@@ -74,7 +75,12 @@ export function createRing(canvas: HTMLCanvasElement, position: MotionValue<numb
   const raycaster = new Raycaster()
   const accent = new Color()
   const behind = { value: new FramebufferTexture(1, 1) }
+  const wakes = scenes.map(() => new GlassWake())
   const cards = scenes.map((scene, index) => {
+    const wake = wakes[index]
+    const slopes = new DataTexture(wake.slopes, wake.width, wake.height, RGFormat)
+    slopes.minFilter = slopes.magFilter = LinearFilter
+    slopes.needsUpdate = true
     const loaded = { value: 0 }
     const artwork = loader.load(scene.image, () => { loaded.value = 1 }, undefined, fail)
     const { x, y, w, h, fit } = scene.preview
@@ -86,6 +92,7 @@ export function createRing(canvas: HTMLCanvasElement, position: MotionValue<numb
         behind, loaded, artwork: { value: artwork }, lettering: { value: makeLettering(scene.title) },
         crop: { value: [x, 1 - y - h, w, h] }, fit: { value: fit },
         screenSize: { value: screenSize }, pointer: { value: pointer },
+        spot: { value: new Vector2(.5, .5) }, slopes: { value: slopes }, rippling: { value: false },
         accent: { value: colors[index].clone().convertLinearToSRGB() },
         hover: { value: 0 }, time: { value: 0 }, facing: { value: 0 },
       },
@@ -97,8 +104,10 @@ export function createRing(canvas: HTMLCanvasElement, position: MotionValue<numb
 
   let width = 0, height = 0, compact = false, cardWidth = 0, radius = 0
   let frame = 0, previous = 0, time = 0, current = position.get(), zoom = 0, hover = -1
-  let visible = false, paused = false, entering = false, disposed = false, shown = false
+  let tracking = false, moved = false
+  let visible = false, paused = false, entering = false, disposed = false, shown = false, compiled = false
   const resize = () => {
+    leave()
     width = canvas.clientWidth
     height = canvas.clientHeight
     if (!width || !height) return
@@ -125,18 +134,18 @@ export function createRing(canvas: HTMLCanvasElement, position: MotionValue<numb
     const destination = position.get()
     const rising = 1 - arrival.get()
     const descent = departure.get() / submerged
-    if (descent >= 1) {
-      current = destination
+    if (descent >= 1 || (rising > .9 && shown)) {
+      if (descent >= 1) current = destination
+      resetGlass()
       return
     }
-    if (rising > .9 && shown) return
     // Always take the shorter arc, including the seam between cards 5 and 1.
     let delta = destination - current
     delta -= Math.round(delta / scenes.length) * scenes.length
     // Let the slow rotation and dust idle at 30fps. Resume full speed on
     // input and throughout each turn or camera move.
     const idle = Math.abs(delta) < .001 && rising < .001 && descent < .001 && !entering && zoom < .001 &&
-      pointer.distanceToSquared(target) < .0001
+      !moved && !wakes.some(wake => wake.active) && pointer.distanceToSquared(target) < .0001
     if (previous && now - previous < (idle ? 32 : 15)) {
       frame = requestAnimationFrame(paint)
       return
@@ -170,7 +179,6 @@ export function createRing(canvas: HTMLCanvasElement, position: MotionValue<numb
       const u = card.material.uniforms
       u.time.value = time + index
       u.facing.value = facing
-      u.hover.value += ((hover === index ? 1 : 0) - u.hover.value) * (1 - Math.exp(-dt * 8))
     })
 
     renderer.clear()
@@ -178,6 +186,7 @@ export function createRing(canvas: HTMLCanvasElement, position: MotionValue<numb
     // Retain crystal depth for the back cards and refract the exact same
     // frame on the front ones. No CPU readback or external environment map.
     renderer.copyFramebufferToTexture(behind.value)
+    updateGlass(dt)
     renderer.render(foreground, camera)
     if (!shown && cards[Math.round(destination)].material.uniforms.loaded.value) {
       shown = true
@@ -188,25 +197,74 @@ export function createRing(canvas: HTMLCanvasElement, position: MotionValue<numb
 
   function sync() {
     cancelAnimationFrame(frame)
-    previous = 0
+    frame = previous = 0
     if (visible && !paused && !disposed && !document.hidden) {
-      frame = requestAnimationFrame(paint)
-    }
+      if (compiled) frame = requestAnimationFrame(paint)
+    } else resetGlass()
   }
-  function hit(event: MouseEvent) {
+  function coordinates(event: MouseEvent, point: Vector2) {
     const rect = canvas.getBoundingClientRect()
-    target.set((event.clientX - rect.left) / rect.width * 2 - 1, 1 - (event.clientY - rect.top) / rect.height * 2)
-    raycaster.setFromCamera(target, camera)
-    const match = raycaster.intersectObjects(cards, false).find(h => h.object.position.z > -1)
-    hover = match ? cards.indexOf(match.object as typeof cards[number]) : -1
-    canvas.style.cursor = hover === -1 ? '' : 'pointer'
-    return hover
+    return point.set((event.clientX - rect.left) / rect.width * 2 - 1, 1 - (event.clientY - rect.top) / rect.height * 2)
+  }
+  function pick(point: Vector2) {
+    raycaster.setFromCamera(point, camera)
+    return raycaster.intersectObjects<typeof cards[number]>(cards, false).find(({ object, uv }) => {
+      if (!uv || object.position.z <= -1) return false
+      // Match the polished corners cut away in glass.frag.
+      const x = Math.max(0, Math.abs(uv.x - .5) * 1.55 - .705)
+      const y = Math.max(0, Math.abs(uv.y - .5) - .43)
+      return x * x + y * y <= .07 * .07
+    })
+  }
+  function updateGlass(dt: number) {
+    // The carousel can move underneath a stationary pointer. Reproject it
+    // using this frame's transforms, but only stir the water on real input.
+    if (tracking) foreground.updateMatrixWorld()
+    const hit = tracking ? pick(target) : undefined
+    const next = hit ? cards.indexOf(hit.object) : -1
+    if (next !== hover) {
+      wakes[hover]?.leave()
+      canvas.style.cursor = next < 0 ? '' : 'pointer'
+    }
+    cards.forEach((card, i) => {
+      const u = card.material.uniforms
+      const wake = wakes[i]
+      if (next === i && hit?.uv) {
+        u.spot.value.lerp(hit.uv, hover === next ? 1 - Math.exp(-dt * 32) : 1)
+        if (moved) wake.stroke(hit.uv.x, hit.uv.y)
+      }
+      u.hover.value += ((next === i ? 1 : 0) - u.hover.value) * (1 - Math.exp(-dt * 11))
+      if (wake.advance(dt)) u.slopes.value.needsUpdate = true
+      u.rippling.value = wake.active
+    })
+    moved = false
+    hover = next
+  }
+  function point(event: PointerEvent) {
+    if (!event.isPrimary || event.pointerType === 'touch') return
+    coordinates(event, target)
+    tracking = moved = true
   }
   function click(event: MouseEvent) {
-    const index = hit(event)
-    if (index >= 0) select(index)
+    const hit = pick(coordinates(event, new Vector2()))
+    if (hit) select(cards.indexOf(hit.object))
   }
-  function leave() { hover = -1; target.set(0, 0) }
+  function leave() {
+    tracking = moved = false
+    wakes[hover]?.leave()
+    hover = -1
+    canvas.style.cursor = ''
+    target.set(0, 0)
+  }
+  function resetGlass() {
+    leave()
+    pointer.set(0, 0)
+    cards.forEach((card, index) => {
+      if (wakes[index].active) wakes[index].clear()
+      card.material.uniforms.hover.value = 0
+      card.material.uniforms.rippling.value = false
+    })
+  }
   const sizes = new ResizeObserver(resize)
   const observer = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; sync() })
   // A sticky canvas can intersect the viewport while completely clipped.
@@ -218,10 +276,20 @@ export function createRing(canvas: HTMLCanvasElement, position: MotionValue<numb
     if (p < submerged && !frame) sync()
   })
   resize()
+  // Compile both passes while the project captures load. Keep the static
+  // preview interactive until the glass and the backdrop can draw together.
+  Promise.all([renderer.compileAsync(backdrop, camera), renderer.compileAsync(foreground, camera)]).then(() => {
+    if (disposed) return
+    compiled = true
+    sync()
+  }, fail)
   sizes.observe(canvas)
   observer.observe(canvas)
-  canvas.addEventListener('pointermove', hit)
+  canvas.addEventListener('pointerenter', point)
+  canvas.addEventListener('pointermove', point)
   canvas.addEventListener('pointerleave', leave)
+  canvas.addEventListener('pointercancel', leave)
+  window.addEventListener('blur', leave)
   canvas.addEventListener('click', click)
   canvas.addEventListener('webglcontextlost', fail)
   document.addEventListener('visibilitychange', sync)
@@ -235,8 +303,12 @@ export function createRing(canvas: HTMLCanvasElement, position: MotionValue<numb
       stopArrival()
       stopDeparture()
       sizes.disconnect()
-      canvas.removeEventListener('pointermove', hit)
+      canvas.removeEventListener('pointerenter', point)
+      canvas.removeEventListener('pointermove', point)
       canvas.removeEventListener('pointerleave', leave)
+      canvas.removeEventListener('pointercancel', leave)
+      window.removeEventListener('blur', leave)
+      leave()
       canvas.removeEventListener('click', click)
       canvas.removeEventListener('webglcontextlost', fail)
       document.removeEventListener('visibilitychange', sync)
@@ -244,6 +316,7 @@ export function createRing(canvas: HTMLCanvasElement, position: MotionValue<numb
       plate.dispose()
       behind.value.dispose()
       for (const card of cards) {
+        card.material.uniforms.slopes.value.dispose()
         card.material.uniforms.artwork.value.dispose()
         card.material.uniforms.lettering.value.dispose()
         card.material.dispose()
